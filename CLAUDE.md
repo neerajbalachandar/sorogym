@@ -217,6 +217,27 @@ The report contains only what was actually done and run.
 
 ## Update log (newest first; never remove old entries)
 
+### 2026-12-23 (4): Task 04, Julia package skeleton and `Geometry.jl`
+
+- **User decisions (Task 03 questions):**
+  - The theory document was replaced by the new version, which has the frame paragraph and a
+    pivot at x_p behind the leading edge.
+  - The gust axis mapping is intended (divergence-free); the question is closed. `Disturbance.jl`
+    gets a zero-divergence test.
+  - The physical values stay `null` until Zhong 2021's supplementary materials arrive.
+  - The Julia project is approved.
+- **Added:** `julia/SoRoGymSolver/` (`Project.toml`, `src/SoRoGymSolver.jl`, `src/Geometry.jl`,
+  `test/runtests.jl`, `test/test_geometry.jl`; `Manifest.toml` written by `Pkg.test()`).
+  - Julia 1.10.2 (the FLOWUnsteady version).
+  - Dependencies: `LinearAlgebra` only, plus `Test` for the tests.
+- **Run the Julia tests** from the repository root:
+  `julia --project=julia/SoRoGymSolver -e 'using Pkg; Pkg.test()'`.
+- **Tests:** 81 passed of 81 (`docs/test_logs/task04_julia_geometry.txt`). The surface velocity
+  against a central difference shows observed order 1.99998.
+- **Not started:** `Lattice.jl` (next module, CLAUDE.md section 5).
+- **Open:** section 1 of this file still says the spring is "at its leading edge", while the theory
+  document now has a pivot at x_p (user to decide); commit or ignore `Manifest.toml`.
+
 ### 2026-12-23 (3): Task 03, housekeeping (no solver code)
 
 - **Theory document** is now in the repository at `docs/theory/sorogym_theory_tunable_stiffness_fin.md`

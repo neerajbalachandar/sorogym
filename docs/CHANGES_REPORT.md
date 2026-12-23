@@ -5,6 +5,117 @@ run is reported, and every number is copied from the output file named next to i
 
 ---
 
+## Session 2026-12-23 (3): Task 04, Julia package and the geometry module (`docs/tasks/TASK_04_julia_geometry.md`)
+
+Only the package skeleton and `Geometry.jl` with its tests were written. `Lattice.jl` was not started.
+
+### Part 0: answers to the open questions of Task 03 (user's decisions)
+
+1. **Theory document updated** by the user. Checked: `docs/theory/sorogym_theory_tunable_stiffness_fin.md`
+   now has the paragraph starting "All parts of the solver use one frame" (line 23), and 193 lines
+   instead of 189. Its git diff shows the five changes the task lists:
+   - the pivot is at a distance x_p behind the leading edge;
+   - the frame paragraph;
+   - "negative for points ahead of it" in "Fin dynamics";
+   - the gust-model paragraph;
+   - the Zhong 2021 validation row and paragraph.
+
+   At the first check the file was still the old version. Claude asked, and the user replaced it.
+   Claude did not edit it.
+2. **Gust axis mapping: intended, kept.** Each component varies along an axis across itself,
+   which keeps the gust divergence-free. The open question is **closed**. When `Disturbance.jl`
+   is written, one test that the divergence of the gust is zero is to be added, besides the
+   comparison against the Julia original (Task 03).
+3. **Physical values stay `null`** until the user has Zhong 2021's supplementary materials.
+   Tasks 04 to 09 use their own test geometries.
+4. **Julia project approved.**
+
+### Files added
+
+| File | What and why |
+| --- | --- |
+| `julia/SoRoGymSolver/Project.toml` | Package `SoRoGymSolver`, uuid `440c4627-120e-42d5-bdcc-86cd3eeafd69`, version 0.1.0. `[compat] julia = "1.10.2"` (the installed version). Dependency `LinearAlgebra` only; `Test` as the test target. FLOWVPM is added in the Wake task. |
+| `julia/SoRoGymSolver/src/SoRoGymSolver.jl` | Module file: includes `Geometry.jl` and re-exports its names. |
+| `julia/SoRoGymSolver/src/Geometry.jl` | Module `Geometry`. `FinPlanform(chord, span, pivot_position)` (rectangular; checks chord > 0, span > 0, 0 ≤ pivot_position ≤ chord, all finite); `chordwise_positions` (`:uniform`, or `:cosine`: s_k = (c/2)(1 − cos(π k/N_c))); `Lattice(planform, n_chordwise, n_spanwise; chordwise_spacing = :uniform)` with panel corners, ring corners, control points, normals and areas in the body frame; `pitch_rotation(θ)` (rotation by θ about +y); `body_to_world`; `place(lattice, h, θ) -> PlacedLattice`; `surface_velocity(lattice, h, θ, ḣ, θ̇)`; `ring_corners(nodes, i, j)`. |
+| `julia/SoRoGymSolver/test/runtests.jl` | Runs `test_geometry.jl`. |
+| `julia/SoRoGymSolver/test/test_geometry.jl` | The 7 tests of Task 04 Part 3. Each prints the numbers it checks. Test geometry: chord 0.08 m, span 0.2 m, pivot 0.024 m (test values, not Zhong 2021). |
+| `julia/SoRoGymSolver/Manifest.toml` | Written by `Pkg.test()` (standard libraries only). Not written by hand. |
+| `docs/tasks/TASK_04_julia_geometry.md` | The task file, copied unchanged from the file the user sent. |
+| `docs/test_logs/task04_julia_geometry.txt` | Output of the test run below. |
+
+Choices in `Geometry.jl` that the task leaves open:
+- Body-frame points are stored by x = s − x_p (distance behind the pivot) with z = 0, so the
+  body-frame lattice is the placed lattice at θ = 0, h = 0 (test 1). The chordwise coordinate s
+  is kept in `panel_chordwise_positions` and `ring_chordwise_positions`.
+- Arrays are 3 × N_c(+1) × N_s(+1), with i = 1 the leading-edge row. The ring corners are shared
+  between neighbouring rings: row i + 1 of `ring_nodes` is the back segment of ring i and the front of ring i + 1.
+- Ring corner order in `ring_corners`: front at y_j, front at y_{j+1}, back at y_{j+1}, back at y_j.
+  The front segment runs along +y in the body frame. The sign convention for Γ is left to `Lattice.jl`.
+- Spanwise spacing is uniform; only the chordwise spacing is selectable.
+
+### Julia version and how to run the tests
+
+- Julia **1.10.2** (`/usr/local/bin/julia`), the version recorded in `/home/dysco/FLOWUnsteady/Manifest.toml`
+  (`julia_version = "1.10.2"`). `JULIA_DEPOT_PATH=/tmp/dysco/.julia:/home/dysco/.julia`.
+- From the repository root:
+
+  ```bash
+  julia --project=julia/SoRoGymSolver -e 'using Pkg; Pkg.test()'
+  ```
+
+### Tests run
+
+Command as above, output file `docs/test_logs/task04_julia_geometry.txt`. Result copied from it:
+**81 passed of 81, in 7.3 s**, "Testing SoRoGymSolver tests passed", exit status 0. The numbers
+printed by the tests, copied from the same file:
+
+| Task 04 test | Result |
+| --- | --- |
+| 1. θ = 0, h = 0 equals the body-frame lattice | equal (exact `==`), both spacings |
+| 2. rigid motion at θ = 0.1, 0.6, 1.2 rad (h = 0.013 m, cosine spacing, 4 × 3 panels) | largest change of a pairwise distance 2.7755575615628914e-17 m over 1326 pairs, at each angle (tolerance 1e-14 m) |
+| 3. sign convention | leading edge above h and trailing edge below h at θ = 0.05, 0.6, 1.2 rad, with Z equal to h + x_p sin θ and h − (c − x_p) sin θ; with x_p = 0 the leading edge stays at h |
+| 4. three quarters and a quarter (7 × 3 panels) | uniform: control-point fraction 0.7499999999999996 to 0.7500000000000006, front-segment fraction 0.2499999999999994 to 0.25, last back segment 0.2499999999999994 of the last panel behind the trailing edge. Cosine: 0.7499999999999997 to 0.7500000000000003, 0.2499999999999999 to 0.25000000000000033, 0.25. Control points at mid-span; cosine panels smaller at both edges than in the middle |
+| 5. areas and normals (9 × 5 panels) | sum of areas minus chord × span: −1.0408340855860843e-17 m² (uniform), 0.0 m² (cosine). Normals unit, equal to (sin θ, 0, cos θ), perpendicular to the placed chord and span at θ = 0, 0.6, 1.2 |
+| 6. surface velocity against a central difference of `place` | h(t) = 0.03 sin(ωt), θ(t) = 1.1 sin(ωt + 0.4), ω = 2π·1.5 rad/s, at t = 0.21 s: pitch angle 0.7597164460169462 rad, pitch rate −7.497474084335544 rad/s. Largest error 1.6847968806965596e-5 m/s at increment 1e-3 s, 4.212048326845963e-6 m/s at 5e-4 s; **observed order 1.9999807761110004** (expected 2) |
+| 7. invalid input | `ArgumentError` for chord −0.08 and 0, span −0.2, pivot −0.01 and 0.09 (chord 0.08), chord NaN, 0 chordwise or 0 spanwise panels, spacing `:sine`; pivot 0 and pivot = chord accepted |
+
+Before the first run, the test file was corrected twice:
+- a line in test 4 that compared an array with itself was removed;
+- the rigid-motion tolerance was set to 1e-14 m.
+
+There was only one run, and nothing was changed after it.
+
+### Checks not run, and why
+
+- The Python test suite was not rerun, because no Python file changed.
+- No lattice, loads, wake or coupling check, since those modules are not written (Task 04 stops at `Geometry.jl`).
+- Test 6 uses a pitch angle of 0.76 rad at the test time (amplitude 1.1 rad). No other angle was tried.
+
+### Deviations from Task 04 or CLAUDE.md, and why
+
+1. **Extra exported functions** not named in the task: `chordwise_positions`, `pitch_rotation`,
+   `body_to_world` and `ring_corners`. `place` is built from them, and `Lattice.jl` and `Output.jl` will need them.
+2. **`place` also returns the panel corners**, besides the ring corners, control points and normals.
+   The fin outline for the renderer and VTK output comes from them.
+3. **Test 7 also checks invalid lattices** (0 panels, unknown spacing), not only invalid planforms.
+
+### Open issues and decisions for the user
+
+1. **CLAUDE.md section 1 and the new theory document disagree.** Section 1 says the fin
+   "pitches passively about a torsional spring at its leading edge", while the theory document
+   now puts the pivot a distance x_p behind the leading edge. Should section 1 be reworded to
+   match? It is your text, so Claude has not changed it.
+2. **`julia/SoRoGymSolver/Manifest.toml`:** commit it or add it to `.gitignore`? It holds only standard
+   libraries now. It will pin FLOWVPM once the Wake task adds it.
+3. **Physical values:** still `null`, waiting for Zhong 2021's supplementary materials.
+4. **Git:** nothing is committed by Claude. New and changed files:
+   - new: `julia/` and `docs/tasks/TASK_04_julia_geometry.md`;
+   - new: `docs/test_logs/task04_julia_geometry.txt`;
+   - changed: `docs/theory/sorogym_theory_tunable_stiffness_fin.md` (your new version);
+   - changed: `CLAUDE.md` and this report.
+
+---
+
 ## Session 2026-12-23 (2): Task 03, housekeeping (`docs/tasks/TASK_03_housekeeping.md`)
 
 No solver code was written. Test results again come from the **stub backend, not physics**.

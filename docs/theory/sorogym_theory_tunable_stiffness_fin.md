@@ -4,7 +4,7 @@ Dec 22, 2026 · @Neeraj Balachandar
 
 ## Scope
 
-The first SoRoGym robot is a rigid fin that pitches passively about a torsional spring at its leading edge, while its pivot is heaved by an actuator in a uniform stream of water. It follows the tunable-stiffness tail of [Zhong 2021](https://doi.org/10.1126/scirobotics.abe4088), where the spring stiffness is set by a tendon and the best stiffness grows with swimming speed squared so that the fin stays at resonance.
+The first SoRoGym robot is a rigid fin that pitches passively about a torsional spring at a pivot a distance x\_p behind its leading edge, while its pivot is heaved by an actuator in a uniform stream of water. It follows the tunable-stiffness tail of [Zhong 2021](https://doi.org/10.1126/scirobotics.abe4088), where a tendon sets the stiffness of the tail joint and the best tendon tension grows with swimming speed squared so that the fin stays at resonance.
 
 The fin is a good first case for control co-design because one quantity, the spring stiffness, is a design variable when it is fixed and a control input when it is tuned. It is coupled to the flapping kinematics through the fluid-structure resonance, so neither can be chosen well without the other.
 
@@ -19,6 +19,8 @@ The solver must predict the thrust, the input power and the efficiency over the 
 | Thrust, input power, pitch angle, pivot moment | outputs | T, P, θ, M\_p |
 
 The chordwise sections of the fin stay rigid, which the lifting surface represents exactly. A fin that bends along its chord, like Quinn’s panel, is outside this first case.
+
+All parts of the solver use one frame, the same as VarFlExI’s. The x axis points downstream, the y axis along the span, and the z axis across the stream in the plane of the heave. The heave h moves the pivot along z. The pitch angle θ turns the fin about the pivot line, which is parallel to y, and is positive nose up, so a positive θ moves the leading edge towards +z and the trailing edge towards −z. Setting x\_p = 0 puts the pivot at the leading edge, as in Zhong’s tail.
 
 ## Fluid model
 
@@ -90,7 +92,7 @@ The pitching moment about the pivot is the moment of all segment and panel force
 
 The fin is rigid, so its motion has two coordinates, the heave h of the pivot, which the actuator prescribes, and the pitch angle θ about the pivot, which is free and positive nose up. For a tail beating sideways, heave is the lateral motion and gravity plays no part, so it is left out.
 
-A point at distance x behind the pivot along the chord sits at X = x cos θ downstream and Z = h − x sin θ across the stream. Integrating its kinetic energy over the fin, with mass m, first moment S\_p and moment of inertia I\_p about the pivot, gives
+A point at distance x behind the pivot along the chord, negative for points ahead of it, sits at X = x cos θ downstream and Z = h − x sin θ across the stream. Integrating its kinetic energy over the fin, with mass m, first moment S\_p and moment of inertia I\_p about the pivot, gives
 
 ```latex
 T = \tfrac{1}{2} I_p \dot\theta^2 + \tfrac{1}{2} m \dot h^2 - S_p \, \dot h \, \dot\theta \cos\theta
@@ -153,6 +155,8 @@ The Gymnasium environment wraps the coupled solver, with one environment step co
 | Observation | pitch amplitude and its phase behind the heave, cycle-mean thrust, input power and pivot moment |
 | Reward | efficiency or thrust, chosen in the configuration |
 
+The gust model is ported from VarFlExI unchanged. Each gust component varies along an axis across itself, the x component with y, the y component with z and the z component with x. This is what keeps the gust divergence-free, so it is a valid incompressible flow. The phase is 2πft + k x, so a positive wavenumber moves the gust upstream. A transverse gust carried downstream with the flow needs k\_x = −2πf/U∞. The linear shear term is incompressible only if its gradient matrix has zero trace. The gust is a prescribed velocity field. It enters the boundary condition and carries the wake particles, and its own vorticity is not represented by particles.
+
 Rendering has two outputs, which both read the same solver state. A matplotlib frame of the fin outline, the wake particles and short thrust and pitch traces feeds Gymnasium’s rgb\_array mode and its video recorder. VTK files of the lattice, the particles and the fin, written every set number of steps, go to ParaView.
 
 ## Verification targets
@@ -170,9 +174,9 @@ The new solver has no results yet. The checks below are the targets it must pass
 | Fin mass from 0.1 to 10 times its added mass | stability of the coupled step | the step converges at a fixed time step for every mass ratio |
 | Refinement in N\_c, N\_s and the time step | consistency of the whole solver | observed orders approach the expected ones |
 | Manufactured solution with a negative control | coupling of fin velocity into the boundary condition | converges with the fin velocity and stalls without it, as in VarFlExI |
-| Tunable-stiffness fin of Zhong 2021 | validation of thrust, power and LESP together | trend of best stiffness with frequency, and a pitch lag near 90° at resonance |
+| Tunable-stiffness fin of Zhong 2021 | validation of thrust, power and LESP together | trend of best stiffness with frequency, converted to tendon tension, and a pitch lag near 90° at resonance |
 
-The last row is a validation against experiment, not a verification. It needs the fin geometry, mass and spring range of Zhong 2021, taken from the paper. Shedding cases with published loads, such as the pitch-up flat plates in Ramesh 2014, need that paper’s full text, which I could not open.
+The last row is a validation against experiment, not a verification. It needs the fin geometry, mass, moment of inertia and the relation between tendon tension and joint stiffness. The main text of Zhong 2021 gives none of these as numbers. It reports tendon tensions, such as a best tension of 7 ± 0.3 N measured at 6 Hz, and leaves the tail geometry to fig. S2 and the constant of its scaled tension to section S2.1 of the supplementary materials. Shedding cases with published loads, such as the pitch-up flat plates in Ramesh 2014, need that paper’s full text, which I could not open.
 
 ## References
 

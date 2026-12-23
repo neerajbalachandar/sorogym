@@ -1,0 +1,51 @@
+$ julia --project=julia/SoRoGymSolver -e 'using Pkg; Pkg.test()'   (run 2026-12-23T12:38:30+05:30, julia version 1.10.2)
+Precompiling project...
+  ✓ SoRoGymSolver
+  ✓ CompilerSupportLibraries_jll
+  ✓ Test
+  3 dependencies successfully precompiled in 3 seconds
+  No Changes to `~/FLOWUnsteady/sorogym/julia/SoRoGymSolver/Project.toml`
+    Updating `~/FLOWUnsteady/sorogym/julia/SoRoGymSolver/Manifest.toml`
+  [56f22d72] + Artifacts
+  [8f399da3] + Libdl
+  [37e2e46d] + LinearAlgebra
+  [e66e0078] + CompilerSupportLibraries_jll v1.1.0+0
+  [4536629a] + OpenBLAS_jll v0.3.23+4
+  [8e850b90] + libblastrampoline_jll v5.8.0+1
+     Testing SoRoGymSolver
+      Status `/tmp/jl_OeRa5w/Project.toml`
+  [440c4627] SoRoGymSolver v0.1.0 `~/FLOWUnsteady/sorogym/julia/SoRoGymSolver`
+  [37e2e46d] LinearAlgebra
+  [8dfed614] Test
+      Status `/tmp/jl_OeRa5w/Manifest.toml`
+  [440c4627] SoRoGymSolver v0.1.0 `~/FLOWUnsteady/sorogym/julia/SoRoGymSolver`
+  [56f22d72] Artifacts
+  [2a0f44e3] Base64
+  [b77e0a4c] InteractiveUtils
+  [8f399da3] Libdl
+  [37e2e46d] LinearAlgebra
+  [56ddb016] Logging
+  [d6f4376e] Markdown
+  [9a3f8284] Random
+  [ea8e919c] SHA v0.7.0
+  [9e88b42a] Serialization
+  [8dfed614] Test
+  [e66e0078] CompilerSupportLibraries_jll v1.1.0+0
+  [4536629a] OpenBLAS_jll v0.3.23+4
+  [8e850b90] libblastrampoline_jll v5.8.0+1
+     Testing Running tests...
+rigid motion, pitch angle 0.1 rad: largest change of a pairwise distance = 2.7755575615628914e-17 m over 1326 pairs
+rigid motion, pitch angle 0.6 rad: largest change of a pairwise distance = 2.7755575615628914e-17 m over 1326 pairs
+rigid motion, pitch angle 1.2 rad: largest change of a pairwise distance = 2.7755575615628914e-17 m over 1326 pairs
+uniform spacing: control-point fraction of the panel from 0.7499999999999996 to 0.7500000000000006; ring front-segment fraction from 0.2499999999999994 to 0.25; last ring back segment behind the trailing edge, fraction of the last panel: 0.2499999999999994 to 0.2499999999999994
+cosine spacing: control-point fraction of the panel from 0.7499999999999997 to 0.7500000000000003; ring front-segment fraction from 0.2499999999999999 to 0.25000000000000033; last ring back segment behind the trailing edge, fraction of the last panel: 0.25 to 0.25
+uniform spacing: sum of panel areas minus chord times span = -1.0408340855860843e-17 m²
+cosine spacing: sum of panel areas minus chord times span = 0.0 m²
+time 0.21 s: pitch angle 0.7597164460169462 rad, pitch rate -7.497474084335544 rad/s, heave 0.027532638770519438 m
+time increment 0.001 s: largest error of the surface velocity = 1.6847968806965596e-5 m/s
+time increment 0.0005 s: largest error of the surface velocity = 4.212048326845963e-6 m/s
+observed order of the central difference = 1.9999807761110004 (expected 2)
+Test Summary: | Pass  Total  Time
+SoRoGymSolver |   81     81  7.3s
+     Testing SoRoGymSolver tests passed 
+exit status: 0
