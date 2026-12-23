@@ -1,0 +1,3 @@
+sorogym imported from /home/dysco/FLOWUnsteady/sorogym/python/sorogym/__init__.py
+base configuration found: /home/dysco/FLOWUnsteady/sorogym/configs/fin_base.yaml True
+registered: ['sorogym/FinEfficiency-v0', 'sorogym/FinThrust-v0']

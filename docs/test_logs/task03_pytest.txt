@@ -1,0 +1,51 @@
+$ env -u PYTHONPATH .venv/bin/python -m pytest -v -rs   (run 2026-12-23T11:53:57+05:30)
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-9.2.0, pluggy-1.7.0 -- /home/dysco/FLOWUnsteady/sorogym/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/dysco/FLOWUnsteady/sorogym
+configfile: pytest.ini
+testpaths: tests
+collecting ... collected 19 items
+
+tests/test_algorithms.py::test_ppo_runs_a_few_thousand_steps PASSED      [  5%]
+tests/test_algorithms.py::test_cmaes_runs_a_few_generations PASSED       [ 10%]
+tests/test_algorithms.py::test_codesign_loop_runs_two_designs PASSED     [ 15%]
+tests/test_config_and_design.py::test_base_config_loads_and_design_values_are_not_set PASSED [ 21%]
+tests/test_config_and_design.py::test_unknown_key_is_an_error PASSED     [ 26%]
+tests/test_config_and_design.py::test_missing_key_and_wrong_type_are_errors PASSED [ 31%]
+tests/test_config_and_design.py::test_design_space_vector_round_trip_clip_and_sample PASSED [ 36%]
+tests/test_fin_env.py::test_gymnasium_check_env[None] PASSED             [ 42%]
+tests/test_fin_env.py::test_gymnasium_check_env[rgb_array] PASSED        [ 47%]
+tests/test_fin_env.py::test_stable_baselines3_check_env PASSED           [ 52%]
+tests/test_fin_env.py::test_gymnasium_make[sorogym/FinEfficiency-v0] PASSED [ 57%]
+tests/test_fin_env.py::test_gymnasium_make[sorogym/FinThrust-v0] PASSED  [ 63%]
+tests/test_fin_env.py::test_gymnasium_make_without_set_values_stops PASSED [ 68%]
+tests/test_fin_env.py::test_action_maps_to_bounds_and_tasks_differ PASSED [ 73%]
+tests/test_fin_env.py::test_vtk_switch_reaches_backend_only_in_evaluation PASSED [ 78%]
+tests/test_fin_env.py::test_render_off_by_default_costs_nothing PASSED   [ 84%]
+tests/test_fin_env.py::test_record_video_writes_a_video PASSED           [ 89%]
+tests/test_sine_controller.py::test_pure_sine_matches_softzoo PASSED     [ 94%]
+tests/test_sine_controller.py::test_sine_basis_matches_softzoo PASSED    [100%]
+
+=============================== warnings summary ===============================
+tests/test_fin_env.py::test_gymnasium_check_env[None]
+tests/test_fin_env.py::test_gymnasium_check_env[rgb_array]
+  /home/dysco/FLOWUnsteady/sorogym/.venv/lib/python3.10/site-packages/gymnasium/utils/env_checker.py:317: UserWarning: [33mWARN: A Box observation space minimum value is -infinity. This is probably too low.[0m
+    logger.warn(
+
+tests/test_fin_env.py::test_gymnasium_check_env[None]
+tests/test_fin_env.py::test_gymnasium_check_env[rgb_array]
+  /home/dysco/FLOWUnsteady/sorogym/.venv/lib/python3.10/site-packages/gymnasium/utils/env_checker.py:321: UserWarning: [33mWARN: A Box observation space maximum value is infinity. This is probably too high.[0m
+    logger.warn(
+
+tests/test_fin_env.py::test_gymnasium_check_env[rgb_array]
+  /home/dysco/FLOWUnsteady/sorogym/.venv/lib/python3.10/site-packages/gymnasium/utils/env_checker.py:440: UserWarning: [33mWARN: Not able to test alternative render modes due to the environment not having a spec. Try instantiating the environment through `gymnasium.make`[0m
+    logger.warn(
+
+tests/test_fin_env.py::test_record_video_writes_a_video
+  /home/dysco/FLOWUnsteady/sorogym/.venv/lib/python3.10/site-packages/gymnasium/wrappers/rendering.py:292: UserWarning: [33mWARN: Overwriting existing videos at /tmp/pytest-of-dysco/pytest-4/test_record_video_writes_a_vid0 folder (try specifying a different `video_folder` for the `RecordVideo` wrapper if this is not desired)[0m
+    logger.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 19 passed, 6 warnings in 3.96s ========================
+exit status: 0

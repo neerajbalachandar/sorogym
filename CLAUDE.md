@@ -2,8 +2,8 @@
 
 Put this file at the root of the `sorogym` repository. It describes the work to
 do, the rules to keep, and the report to write at the end. The theory behind
-every part is in the companion document "SoRoGym theory: tunable-stiffness fin";
-follow its equations and sign conventions.
+every part is in the companion document "SoRoGym theory: tunable-stiffness fin",
+`docs/theory/sorogym_theory_tunable_stiffness_fin.md`; follow its equations and sign conventions.
 
 ## 1. What SoRoGym is
 
@@ -91,7 +91,7 @@ One file per module, each with unit tests in `julia/SoRoGymSolver/test/`:
    speed, the chord and the time step. Implement `LESPCriterion(critical_value)`:
    estimate A_0 for each spanwise strip by a least-squares fit of the panel
    bound-vortex strengths g_k = Γ_k − Γ_{k−1} to the integrated thin-airfoil series
-   (theory document, section "Leading-edge shedding"), using fewer Fourier
+   (theory document `docs/theory/sorogym_theory_tunable_stiffness_fin.md`, section "Leading-edge shedding"), using fewer Fourier
    coefficients than chordwise panels. When |A_0| exceeds the critical value,
    the strip is active and its target is the critical value with the sign of
    A_0. The user will later add another criterion; nothing outside this file may
@@ -110,8 +110,8 @@ One file per module, each with unit tests in `julia/SoRoGymSolver/test/`:
    generalized-alpha method; port the coefficients and update equations from
    `docs/generalized_alpha_coefficients_reference.py` (Chung–Hulbert, old-state
    weights) exactly.
-7. `Coupling.jl` — one monolithic solve per time step (theory document,
-   section "Coupled step"): predict θ; for a trial θ, place the fin, evaluate the
+7. `Coupling.jl` — one monolithic solve per time step (theory document
+   `docs/theory/sorogym_theory_tunable_stiffness_fin.md`, section "Coupled step"): predict θ; for a trial θ, place the fin, evaluate the
    wake velocity at the control points (particles frozen), solve the lattice
    with the LESP constraints of the active strips (shed strength as an extra
    unknown per active strip; iterate the active set until it stops changing),
@@ -192,7 +192,8 @@ At the end, and after every work session, update `docs/CHANGES_REPORT.md` with:
 - every test and verification study run, with the command, the output file and
   the numbers copied from it;
 - every check that failed or was not run, and why;
-- every deviation from this file or from the theory document, and why;
+- every deviation from this file or from the theory document
+  (`docs/theory/sorogym_theory_tunable_stiffness_fin.md`), and why;
 - open issues and decisions the user must make.
 
 The report contains only what was actually done and run.
@@ -215,6 +216,23 @@ The report contains only what was actually done and run.
 ---
 
 ## Update log (newest first; never remove old entries)
+
+### 2026-12-23 (3): Task 03, housekeeping (no solver code)
+
+- **Theory document** is now in the repository at `docs/theory/sorogym_theory_tunable_stiffness_fin.md`
+  (added by the user; Claude does not edit it). The references in sections 1, 4.1 and 7 now give that path.
+- **User decisions:** `Box2D`, `pygame-ce` and `swig` stay in `requirements.txt` (the user's other
+  code needs them). The observation space stays unbounded until the physical values are set.
+  `freestream.jl` will be ported exactly as it is, axis mapping included, with a test against
+  the original. The axis mapping is an open question for the user.
+- **`pyproject.toml`** added (setuptools, package in `python/`, same pins as `requirements.txt`
+  without the three lines above). `sorogym` is installed editable in `.venv`, so scripts no
+  longer need `PYTHONPATH`: `.venv/bin/python -m sorogym.algorithms.<name> --output-directory <dir>`.
+  Only the editable install is supported, because `config.py` finds `configs/` from the repository root.
+  `pytest.ini` still holds the test settings.
+- **`tests/test_sine_controller.py`:** the skip message names `SOFTZOO_PATH`.
+- **Tests:** 19 passed, 6 warnings (`docs/test_logs/task03_pytest.txt`), stub backend, not physics.
+  Details in `docs/CHANGES_REPORT.md` (session 2026-12-23 (2)).
 
 ### 2026-12-23 (2): Task 02, environment layer, built and tested with the stub backend
 

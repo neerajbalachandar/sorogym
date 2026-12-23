@@ -1,0 +1,14 @@
+$ SOFTZOO_PATH=/nonexistent/softzoo .venv/bin/python -m pytest tests/test_sine_controller.py -rs   (run 2026-12-23T11:54:02+05:30)
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/dysco/FLOWUnsteady/sorogym
+configfile: pytest.ini
+collected 2 items
+
+tests/test_sine_controller.py ss                                         [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_sine_controller.py:52: SoftZoo clone not found at /nonexistent/softzoo; set the environment variable SOFTZOO_PATH to the folder of a SoftZoo clone to run the comparison
+SKIPPED [1] tests/test_sine_controller.py:65: SoftZoo clone not found at /nonexistent/softzoo; set the environment variable SOFTZOO_PATH to the folder of a SoftZoo clone to run the comparison
+============================== 2 skipped in 0.69s ==============================
+exit status: 0

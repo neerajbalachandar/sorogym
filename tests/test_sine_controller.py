@@ -28,7 +28,10 @@ TIMES = [0.0, 0.37, 1.0, 2.5, 7.25, 19.0]
 @pytest.fixture(scope="module")
 def softzoo_sinwave():
     if not (CONTROLLERS / "sinwave.py").exists():
-        pytest.skip(f"SoftZoo clone not found at {SOFTZOO}")
+        pytest.skip(
+            f"SoftZoo clone not found at {SOFTZOO}; set the environment variable SOFTZOO_PATH "
+            "to the folder of a SoftZoo clone to run the comparison"
+        )
     spec = importlib.util.spec_from_file_location(
         "softzoo_controllers", CONTROLLERS / "__init__.py", submodule_search_locations=[str(CONTROLLERS)]
     )

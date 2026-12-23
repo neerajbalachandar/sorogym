@@ -5,6 +5,96 @@ run is reported, and every number is copied from the output file named next to i
 
 ---
 
+## Session 2026-12-23 (2): Task 03, housekeeping (`docs/tasks/TASK_03_housekeeping.md`)
+
+No solver code was written. Test results again come from the **stub backend, not physics**.
+
+### Decisions the user made in this session
+
+- **Theory document:** the user added it to `docs/theory/` themself (Claude did not write or edit it).
+- **`Box2D`, `pygame-ce`, `swig`:** the user's code outside SoRoGym needs them, so the three
+  lines stay in `requirements.txt`.
+- From the task file: observation bounds stay unbounded for now. The VarFlExI gust model is
+  ported exactly as it is when `Disturbance.jl` is written. The axis mapping is an open question (below).
+
+### Files added or changed
+
+| File | What and why |
+| --- | --- |
+| `CLAUDE.md` | The four references to "the theory document" (sections 1, 4.1 items 4 and 7, and 7) now give the path `docs/theory/sorogym_theory_tunable_stiffness_fin.md` (Task 03 section 1). The mention in the 2026-12-22 (2) log entry is history and was left as it was. New update-log entry. |
+| `docs/theory/sorogym_theory_tunable_stiffness_fin.md` | Added by the user, not by Claude. Checked only: present, 189 lines, with the sections Scope, Fluid model, Leading-edge shedding, Loads and added mass, Fin dynamics, Coupled step, Performance and environment, Verification targets, References. The two sections CLAUDE.md names ("Leading-edge shedding", "Coupled step") exist. |
+| `docs/tasks/TASK_03_housekeeping.md` | The task file, written as Markdown from the PDF the user sent, since it was not in `docs/tasks/`. |
+| `pyproject.toml` | New, minimal (Task 03, issue 5): setuptools build, package found in `python/` (`sorogym*`), runtime dependencies listed with the same pins as `requirements.txt`, `pytest` as the `test` extra. `Box2D`, `pygame-ce` and `swig` are not listed, because SoRoGym does not import them. There is no `[tool.pytest]` section, so `pytest.ini` still holds the pytest settings. |
+| `tests/test_sine_controller.py` | The path already came from `SOFTZOO_PATH` (default `/home/dysco/Neeraj/softzoo`) since Task 02. The skip message now says which variable to set: "SoftZoo clone not found at …; set the environment variable SOFTZOO_PATH to the folder of a SoftZoo clone to run the comparison". |
+| `docs/test_logs/task03_pytest.txt`, `task03_softzoo_skip.txt`, `task03_editable_install.txt` | Output files of the runs below. |
+| `.venv/` | `sorogym 0.1.0` installed editable (`pip install -e .`). `pip freeze` before and after differ only by that line; no other package changed. `pip check`: "No broken requirements found." |
+| `requirements.txt` | Not changed (user's decision above). |
+
+### Tests and checks run
+
+1. Editable install: `.venv/bin/pip install -e .` → "Successfully installed sorogym-0.1.0".
+2. Import without `PYTHONPATH`, from a folder outside the repository (output file
+   `docs/test_logs/task03_editable_install.txt`): `sorogym` loads from
+   `python/sorogym/__init__.py`, the base configuration `configs/fin_base.yaml` is found
+   (`True`), and `sorogym/FinEfficiency-v0` and `sorogym/FinThrust-v0` are registered.
+3. Full suite, run through the installed package with `PYTHONPATH` unset:
+
+   ```bash
+   env -u PYTHONPATH .venv/bin/python -m pytest -v -rs
+   ```
+
+   Output file `docs/test_logs/task03_pytest.txt`, with `configfile: pytest.ini`, so
+   `pytest.ini` is still used. Result copied from it: **19 passed, 6 warnings in 3.96s**,
+   exit status 0, none skipped. The 6 warnings are the same as in Task 02: 4 unbounded
+   observation box, 1 "no spec", 1 overwriting video.
+4. Skip message, with a SoftZoo path that does not exist:
+
+   ```bash
+   SOFTZOO_PATH=/nonexistent/softzoo .venv/bin/python -m pytest tests/test_sine_controller.py -rs
+   ```
+
+   Output file `docs/test_logs/task03_softzoo_skip.txt`: **2 skipped in 0.69s**, both
+   with the message above.
+
+### Checks not run, and why
+
+- Nothing physical: the Julia solver does not exist yet.
+- A non-editable `pip install .` was not tried. `config.py` finds `configs/fin_base.yaml`
+  relative to the repository root, so only the editable install is supported. The comment
+  at the top of `pyproject.toml` says so.
+- The gust-port comparison test (Task 03, issue 7) waits until `Disturbance.jl` is written.
+
+### Deviations from Task 03 or CLAUDE.md, and why
+
+1. **Task file transcribed:** `docs/tasks/TASK_03_housekeeping.md` was made from the PDF,
+   because the task file was not in `docs/tasks/`.
+2. **Dependencies listed, not read from `requirements.txt`:** the task allows either. Reading
+   `requirements.txt` would have pulled in `Box2D`, `pygame-ce` and `swig`, which are kept only for
+   the user's other code.
+3. **Section 3 (fixed path):** no new code was needed beyond the message, because the test already
+   read `SOFTZOO_PATH` with that default.
+
+### Open issues and decisions for the user
+
+1. **Physical values:** still `null` in `configs/fin_base.yaml` (unchanged from Task 02).
+2. **Julia project setup:** `julia/SoRoGymSolver/` with its own `Project.toml`, depending
+   only on FLOWVPM, pinned to FLOWVPM 4.0.3 from `/home/dysco/FLOWUnsteady/Manifest.toml`.
+   This waits for your approval.
+3. **Axis mapping of the VarFlExI gust model** (Task 03, issue 7). In
+   `backends/varflexi/fluid/src/freestream.jl` the travelling sinusoid is
+   `gust = amplitudes .* sin.(phase .+ [ky * y, kz * z, kx * x])`, with
+   `phase = 2pi * frequency_hz * t + phase_rad` and `x, y, z = X .- reference` (lines 12–15). The x component
+   travels along y, the y component along z, and the z component along x. `Disturbance.jl`
+   will copy this exactly, with a test against the Julia original. Is this mapping what you
+   intend, or should it change later (with your approval)?
+4. **Observation bounds:** unbounded until the physical values are set (decided). The 4
+   Gymnasium warnings stay until then.
+5. **Git:** nothing is committed by Claude. New untracked files: `pyproject.toml`,
+   `docs/theory/`, `docs/tasks/TASK_03_housekeeping.md`, and the `docs/test_logs/task03_*.txt` files.
+   `python/sorogym.egg-info/` from the install is git-ignored.
+
+---
+
 ## Session 2026-12-23: Task 02, environment layer (`docs/tasks/TASK_02_environment_layer.md`)
 
 Every result in this session comes from the **stub backend, not physics**. The tests
