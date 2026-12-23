@@ -9,8 +9,8 @@ every part is in the companion document "SoRoGym theory: tunable-stiffness fin",
 
 SoRoGym is the solver and the reinforcement-learning environment in one
 repository, used for control co-design of soft robots in water. The first robot
-is a rigid fin that pitches passively about a torsional spring at its leading
-edge while its pivot is heaved by an actuator (after Zhong et al. 2021, Science
+is a rigid fin that pitches passively about a torsional spring at a pivot a
+distance x_p behind its leading edge (x_p = 0 is a leading-edge pivot) while its pivot is heaved by an actuator (after Zhong et al. 2021, Science
 Robotics, doi:10.1126/scirobotics.abe4088). The spring stiffness is a design
 variable, or a control input when it is tuned during a run.
 
@@ -216,6 +216,26 @@ The report contains only what was actually done and run.
 ---
 
 ## Update log (newest first; never remove old entries)
+
+### 2026-12-23 (5): Task 05, lattice and steady loads; check 2 FAILED, stopped
+
+- **Part 0:** section 1 reworded to "at a pivot a distance x_p behind its leading edge (x_p = 0 is
+  a leading-edge pivot)". `julia/SoRoGymSolver/Manifest.toml` stays committed (it is tracked and not ignored).
+- **Added:** `src/Lattice.jl` (module `VortexLattice`: regularized kernel, cutoff 1e-8 m by default,
+  rings, steady test wake, influence matrix, right-hand side, dense solve); `src/Loads.jl` (steady
+  Kutta–Joukowski loads only); `Geometry.body_point_velocity`; tests `test_lattice.jl`,
+  `test_loads_steady.jl`, helper `steady_plate.jl`; studies in `verification/steady_lift_slope/`.
+- **Unit tests:** 177 passed of 177 (`docs/test_logs/task05_lattice_steady.txt`).
+- **Check 2 (lift slope) FAILED condition (c).** The slope rises with aspect ratio and stays below the
+  elliptic value. Extrapolated to infinite aspect ratio (fit to AR 16, 32, 64) it is 6.2175 per
+  radian, −1.05 % from 2π, against Claude's 1 % limit. Stopped without tuning.
+- **Refinement study, run on the user's decision** (aspect ratio 16, `verification/steady_lift_slope/output/`):
+  - spanwise refinement converges at an observed order rising to 0.95, chordwise at about 2;
+  - spanwise refinement *lowers* the lift slope (5.4261 → 5.2814 per radian from 16 to 256 spanwise
+    panels), so finer spanwise panels do not explain the shortfall from 2π.
+
+  Check 2 is still FAILED, waiting for the user's decision.
+- **Not started:** `Wake.jl`.
 
 ### 2026-12-23 (4): Task 04, Julia package skeleton and `Geometry.jl`
 

@@ -31,7 +31,7 @@ module Geometry
 using LinearAlgebra
 
 export FinPlanform, Lattice, PlacedLattice
-export place, surface_velocity, pitch_rotation, body_to_world
+export place, surface_velocity, body_point_velocity, pitch_rotation, body_to_world
 export ring_corners, chordwise_positions
 
 """
@@ -218,14 +218,26 @@ rate θ̇: Ẋ = -x sin θ · θ̇, Ẏ = 0, Ż = ḣ - x cos θ · θ̇, with x
 pivot. The heave h does not enter; it is an argument so that the call matches `place`.
 """
 function surface_velocity(lattice::Lattice, h::Real, θ::Real, hdot::Real, θdot::Real)
-    sθ, cθ = sincos(θ)
-    velocity = zeros(3, lattice.n_chordwise, lattice.n_spanwise)
-    for j in 1:lattice.n_spanwise, i in 1:lattice.n_chordwise
-        x = lattice.control_points[1, i, j]
-        velocity[1, i, j] = -x * sθ * θdot
-        velocity[3, i, j] = hdot - x * cθ * θdot
+    return body_point_velocity(lattice.control_points, h, θ, hdot, θdot)
+end
+
+"""
+    body_point_velocity(points, h, θ, hdot, θdot) -> Array
+
+World-frame velocity of body-frame points (first dimension the 3 coordinates) of the rigid
+fin: v = ḣ e_z + θ̇ e_y × (R(θ) p), the heave of the pivot plus the rotation about the pivot
+line. For a fin point (x, y, 0) this is Ẋ = -x sin θ · θ̇, Ẏ = 0, Ż = ḣ - x cos θ · θ̇.
+Added in Task 05 so that the loads can evaluate the fin velocity at segment midpoints.
+"""
+function body_point_velocity(points::AbstractArray{<:Real}, h::Real, θ::Real, hdot::Real, θdot::Real)
+    size(points, 1) == 3 || throw(ArgumentError("points must have 3 coordinates in the first dimension"))
+    offset = pitch_rotation(θ) * reshape(points, 3, :)   # world offset from the pivot
+    velocity = zeros(size(offset))
+    for k in axes(offset, 2)
+        velocity[1, k] = θdot * offset[3, k]
+        velocity[3, k] = hdot - θdot * offset[1, k]
     end
-    return velocity
+    return reshape(velocity, size(points))
 end
 
 """

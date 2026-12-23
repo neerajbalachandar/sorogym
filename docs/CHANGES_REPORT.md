@@ -5,6 +5,185 @@ run is reported, and every number is copied from the output file named next to i
 
 ---
 
+## Session 2026-12-23 (4): Task 05, vortex lattice and steady loads (`docs/tasks/TASK_05_lattice_steady.md`)
+
+**Verification check 2 (lift slope) FAILED its third pass condition. Work stopped there,
+as the task says, without tuning.** Then the user chose "run the refinement study first", and
+it was run (test 3, below). Neither check 2's limit nor its lattice was changed.
+`Wake.jl` was not started.
+
+### Part 0: answers to the questions of Task 04 (user's decisions)
+
+1. **CLAUDE.md section 1** reworded as given: "at a pivot a distance x_p behind its leading
+   edge (x_p = 0 is a leading-edge pivot)".
+2. **`julia/SoRoGymSolver/Manifest.toml` stays committed.** Checked: it is tracked (`git ls-files`)
+   and not ignored (`git check-ignore` finds no rule). Nothing else was needed.
+
+### Files added or changed
+
+| File | What and why |
+| --- | --- |
+| `CLAUDE.md` | Section 1 reworded (Part 0); update-log entry. |
+| `julia/SoRoGymSolver/src/Lattice.jl` | New, module `VortexLattice`. (`Geometry` already exports a type `Lattice`, hence the module name.) Contents: <ul><li>the regularized segment kernel `segment_velocity` (Katz and Plotkin eq. 10.115, with \|r1 × r2\|² → \|r1 × r2\|² + δ²\|r0\|²; `cutoff_radius` δ defaults to `DEFAULT_CUTOFF_RADIUS` = 1e-8 m; sign convention documented);</li><li>`ring_velocity`, `induced_velocity` and `ring_corner_array`;</li><li>`SteadyTestWake` and `wake_ring_nodes`: one ring per strip from the last ring row, 1000 chords along +x, marked as the steady test wake that the Wake task replaces;</li><li>`SegmentSystem`, `segment_system` and `net_segment_strengths`: the distinct segments with the rings that share them;</li><li>`segments_velocity`;</li><li>`influence_matrix` (built segment by segment, with the steady wake tied to the last row);</li><li>`right_hand_side` r = −(u∞ + u_given − v_fin)·n, and `solve_ring_strengths` (dense LU).</li></ul> |
+| `julia/SoRoGymSolver/src/Loads.jl` | New, module `Loads`, steady part only: `steady_loads` computes the Kutta–Joukowski force ρ g (u_rel × l) on every bound segment. u_rel is the free stream, plus a given velocity, plus all segments except the segment itself, minus the fin velocity at the midpoint. It returns the total force, the moment about the pivot line (y component, positive nose up) and the force across the stream (z). No unsteady term. |
+| `julia/SoRoGymSolver/src/Geometry.jl` | Added `body_point_velocity` (the rigid-body velocity of any body point), so the loads can take the fin velocity at segment midpoints. `surface_velocity` now calls it, with the same formula. All 81 Geometry checks pass again in the run below. |
+| `julia/SoRoGymSolver/src/SoRoGymSolver.jl` | Includes and exports the two new modules. |
+| `julia/SoRoGymSolver/test/test_lattice.jl` | Lattice unit tests: <ul><li>kernel sign and size against the exact finite segment and the infinite line;</li><li>points on the line, at an end point, and one cutoff radius away;</li><li>a square ring against its exact centre velocity;</li><li>`induced_velocity` against the sum of `ring_velocity`;</li><li>wake geometry and net segment strengths;</li><li>the influence matrix against a ring-by-ring sum;</li><li>the right-hand side, and the solved no-through-flow condition on a moving fin.</li></ul> |
+| `julia/SoRoGymSolver/test/test_loads_steady.jl` | Task 05 tests 1, 4, 5 and 6, a sign test, and a coarse version of test 2. |
+| `julia/SoRoGymSolver/test/steady_plate.jl` | Helper used by the tests and the studies. `steady_flat_plate` solves the steady plate. `centre_of_pressure_fraction` gives s' = −M/(F·n) from the pivot. `pressure_normal_force` sums ρ U (Γ_ij − Γ_(i−1)j) Δy_j. |
+| `julia/SoRoGymSolver/test/runtests.jl` | Adds the two new test files. |
+| `verification/steady_lift_slope/run_lift_slope.jl` | Check 2 study (run, see below). |
+| `verification/steady_lift_slope/run_refinement.jl`, `analyze_refinement.py` | Test 3 study, using `verification/convergence.py` for the orders. Run after the user's decision (see below). |
+| `verification/steady_lift_slope/output/lift_slope.csv`, `lift_slope_summary.txt` | Output of the check 2 study. |
+| `verification/steady_lift_slope/output/refinement.csv`, `refinement_log.txt`, `refinement_orders.csv`, `refinement_orders.txt`, `refinement_{both,chordwise,spanwise}.png/.pdf` | Output of the test 3 study. The dashed line in the plots is a reference slope of 1, not an expected order. |
+| `docs/tasks/TASK_05_lattice_steady.md` | The task file, copied unchanged. |
+| `docs/test_logs/task05_lattice_steady.txt` | Final unit-test run. Earlier runs are kept in `task05_lattice_steady_run1_test_indexing_error.txt` and `task05_lattice_steady_run2_before_test6_change.txt`. |
+
+### Unit tests run
+
+Command: `julia --project=julia/SoRoGymSolver -e 'using Pkg; Pkg.test()'`. The pass thresholds were set before the first run.
+
+| Run | Log | Result |
+| --- | --- | --- |
+| 1 | `task05_lattice_steady_run1_test_indexing_error.txt` | 175 passed, 1 errored. The error was in the test code: it indexed the 3 × N_c × N_s array `given` with one column index (`BoundsError`). The fix was `reshape(given, 3, :)[:, k]`; no solver code changed. |
+| 2 | `task05_lattice_steady_run2_before_test6_change.txt` | 177 passed of 177. |
+| 3 (final) | `task05_lattice_steady.txt` | **177 passed of 177, 20.9 s**, exit status 0. |
+
+Between runs 2 and 3, test 6 was changed to compare the Kutta–Joukowski lift with the pressure-jump
+normal force itself, as the task words it. Run 2 had compared it with that force times cos(angle of attack),
+a factor Claude had added. The threshold (1 %) is the same, and both versions passed. Both numbers are printed now.
+
+Numbers copied from `docs/test_logs/task05_lattice_steady.txt`:
+
+| Test | Result |
+| --- | --- |
+| Kernel | velocity behind a +y segment −0.9098282519565513, exact −0.909828251956552, relative error 8.541789239522559e-16; at one cutoff radius (1e-8 m) from the segment: 7.957747154594765e6 m/s (finite) |
+| Square ring | centre velocity −2.250790790392759, exact −2.2507907903927653 |
+| Influence matrix | largest difference from the ring-by-ring sum, relative to the largest entry: 1.2278831620135504e-16 |
+| No-through-flow (moving fin) | largest normal velocity relative to the fin at a control point: 6.106226635438361e-16 m/s |
+| 1. Symmetry, linearity (aspect ratio 8, 6 × 32) | lift coefficient at 0°: 0.0 (all ring strengths 0.0). At 2°: spanwise asymmetry of the ring strengths 5.954551344391279e-16, of the strip loads 4.466123712203929e-16. Lift coefficient 0.08153837540738278 at 1°, 0.16305220948662594 at 2°, ratio 1.999699021129413 (threshold: within 1 % of 2) |
+| 2 (coarse, N_c = 4, N_s = 4 AR) | lift slope 3.7643160219112484 / 4.670273643514785 / 5.314473262987547 per radian at aspect ratio 4 / 8 / 16; elliptic 4.1887902047863905 / 5.026548245743669 / 5.585053606381854 |
+| 4. Cutoff | cutoff divided by 10: relative change of the lift 2.383151138167663e-15 (threshold 1e-6) |
+| 5. Centre of pressure (aspect ratio 32, 8 × 128, 2°) | 0.2483547383376234 of the chord (threshold: within 0.02 of 0.25) |
+| 6. Kutta–Joukowski against pressure jumps (aspect ratio 16, 2°) | 4 × 32: lift 1.4956041480912996 N, normal force 1.4956517072425568 N, relative difference 3.1798279657558595e-5. 8 × 64: 1.4842458494182609 N, 1.4842950933247578 N, 3.317662823142596e-5 (threshold 1 %). Against the normal force times cos(angle): 0.0005777266367041225 and 0.0005763474479657921 |
+
+The test 6 difference does not fall from 4 × 32 to 8 × 64 (3.18e-5 to 3.32e-5). It stays far
+below the threshold, but "falls with refinement" was not shown.
+
+### Verification check 2: lift slope, FAILED condition (c)
+
+Command: `julia --project=julia/SoRoGymSolver verification/steady_lift_slope/run_lift_slope.jl`.
+Set before the run:
+- Flat plate at 2°, 8 uniform chordwise panels and 8 × AR spanwise panels (square panels).
+- Pass conditions (a), (b) and (c) as in the script header.
+- For (c), 1/(lift slope) = a + b/AR is fitted by least squares to aspect ratios 16, 32 and 64,
+  and the result must be within 1 % of 2π.
+
+Copied from `verification/steady_lift_slope/output/lift_slope.csv` and `lift_slope_summary.txt`:
+
+| Aspect ratio | Panels | Lift coefficient | Lift slope (per radian) | Elliptic wing 2π AR/(AR+2) | Ratio |
+| --- | --- | --- | --- | --- | --- |
+| 4 | 8 × 32 | 1.288053844511e-01 | 3.690002453804 | 4.188790204786 | 0.8809231958163 |
+| 8 | 8 × 64 | 1.615834238905e-01 | 4.629024114099 | 5.026548245744 | 0.9209150868131 |
+| 16 | 8 × 128 | 1.847574512467e-01 | 5.292911095015 | 5.585053606382 | 0.9476920846322 |
+| 32 | 8 × 256 | 1.993806364992e-01 | 5.711834494019 | 5.913586171463 | 0.9658833622113 |
+| 64 | 8 × 512 | 2.080687842936e-01 | 5.960731594220 | 6.092785752417 | 0.9783261444661 |
+
+- (a) the lift slope increases with aspect ratio: **true**.
+- (b) it is below the elliptic-wing value at every aspect ratio: **true**.
+- (c) fit to aspect ratios 16, 32 and 64: a = 0.16083621844519566, b = 0.4504048864798417. Lift slope at
+  infinite aspect ratio **6.21750504747627 per radian**, against 2π = 6.283185307179586: relative
+  error **−0.010453337995342189** (−1.05 %). Within 1 %: **false**. The fit to all five aspect ratios,
+  for comparison only, gives 6.203284630327121 (−0.012716587677457994).
+- **Verdict: FAIL**, by 0.05 percentage points beyond the 1 % limit Claude set. The extrapolated value is
+  below 2π. The task asks that the slope "tends to 2π"; the 1 % limit is Claude's choice, made before the run.
+
+Possible causes. Only the first was examined (by the refinement study, after the user's decision).
+1. Spanwise resolution: the panels are uniform, so the tips are not refined. Test 3 shows that at aspect
+   ratio 16 spanwise refinement *lowers* the lift slope, so this does not explain a value below 2π.
+   Its effect on the extrapolation across aspect ratios was not measured.
+2. The lifting-line form 1/a = 1/a₀ + (1 + τ)/(π AR) assumes a constant τ, but τ of a rectangular
+   wing changes with aspect ratio. The fit to all five points lands further from 2π than the fit to the
+   three largest, which suggests the extrapolation form matters.
+3. The finite length of the steady test wake (1000 chords).
+
+### Test 3: lattice refinement at aspect ratio 16 (run after the user's decision)
+
+The user answered "Run refinement first" when asked after check 2 failed. Commands:
+
+```bash
+julia --project=julia/SoRoGymSolver verification/steady_lift_slope/run_refinement.jl
+.venv/bin/python verification/steady_lift_slope/analyze_refinement.py
+```
+
+Flat plate at 2°, aspect ratio 16, uniform panels, steady test wake. The error measure is the change
+of the lift slope to the next finer level, because the finite plate has no exact value. Orders come from
+`convergence.observed_orders`. Copied from `output/refinement_log.txt` and `output/refinement_orders.txt`:
+
+| Series | Panels (N_c × N_s) | Lift slope (per radian) | Centre of pressure (fraction of chord) |
+| --- | --- | --- | --- |
+| both | 2 × 16 / 4 × 32 / 8 × 64 / 16 × 128 / 32 × 256 | 5.424666955129 / 5.355737844243 / 5.315063933217 / 5.293076905834 / 5.281666316506 | 0.2479165026 / 0.2469086592 / 0.2465322147 / 0.2464125287 / 0.2463760181 |
+| chordwise (N_s = 128) | N_c = 2 / 4 / 8 / 16 / 32 | 5.289438709702 / 5.292222802026 / 5.292911095015 / 5.293076905834 / 5.293124823110 | 0.2473631147 / 0.2466432302 / 0.2464571820 / 0.2464125287 / 0.2464026915 |
+| spanwise (N_c = 8) | N_s = 16 / 32 / 64 / 128 / 256 | 5.426137774939 / 5.356183014468 / 5.315063933217 / 5.292911095015 / 5.281439673522 | 0.2473172162 / 0.2467640187 / 0.2465322147 / 0.2464571820 / 0.2464353293 |
+
+| Series | Lift slope: changes to the next level | Pairwise orders | Least-squares slope | Centre of pressure: pairwise orders |
+| --- | --- | --- | --- | --- |
+| both | 6.8929e-02, 4.0674e-02, 2.1987e-02, 1.1411e-02 | 0.761, 0.887, 0.946 | 0.867 | 1.421, 1.653, 1.713 |
+| chordwise | 2.7841e-03, 6.8829e-04, 1.6581e-04, 4.7917e-05 | 2.016, 2.053, 1.791 | 1.964 | 1.952, 2.059, 2.182 |
+| spanwise | 6.9955e-02, 4.1119e-02, 2.2153e-02, 1.1471e-02 | 0.767, 0.892, 0.949 | 0.872 | 1.255, 1.627, 1.780 |
+
+What this shows:
+- In N_s the lift slope converges at an order that rises towards 1, and in N_c at about 2. The
+  spanwise error dominates: the "both" series follows the "spanwise" series.
+- **Spanwise refinement lowers the lift slope** (5.4261 → 5.2814 per radian from N_s = 16 to 256).
+  The check 2 lattice at aspect ratio 16 (8 × 128) is not converged in N_s. Its lift slope there,
+  5.292911095015, is the "spanwise" series' 8 × 128 value. Refining it lowers the value.
+- So a finer spanwise lattice alone would not bring the check 2 extrapolation up towards 2π, at least
+  not at aspect ratio 16. How the spanwise error changes with aspect ratio was **not measured**, so its
+  effect on the extrapolated value is not known.
+- The centre of pressure converges to about 0.2464 of the chord at aspect ratio 16, within 0.004 of the quarter chord.
+
+### Checks not run, and why
+
+- Check 2 was not repeated with another lattice, other aspect ratios or another extrapolation form.
+  That waits for the user's decision.
+- The Python suite was not rerun, because no Python file changed.
+
+### Deviations from Task 05 or CLAUDE.md, and why
+
+1. **Module name `VortexLattice`** in `Lattice.jl` (the name `Lattice` is the Geometry type).
+2. **`Geometry.jl` gained `body_point_velocity`.** The loads need the fin velocity at segment
+   midpoints, and `surface_velocity` gives it only at the control points.
+3. **Pass thresholds are Claude's** where the task gives none:
+   - linearity: within 1 % of 2;
+   - cutoff: 1e-6;
+   - centre of pressure: within 0.02 of 0.25;
+   - test 6: 1 %;
+   - check 2 (c): 1 %.
+
+   All were set before the first run.
+4. **The influence matrix is built segment by segment**, not ring by ring: each distinct segment
+   is evaluated once per control point. The test checks it against the ring-by-ring sum (relative
+   difference 1.2e-16).
+5. A coarse version of check 2 is also in the unit tests.
+
+### Open issues and decisions for the user
+
+1. **Check 2 failed condition (c), at −1.05 % against a 1 % limit**, and the refinement study is now
+   done. Remaining options, none of them taken yet:
+   - repeat check 2 at the same panel size with larger aspect ratios (for example up to 256), so the
+     extrapolation is shorter;
+   - repeat it with a finer spanwise lattice at every aspect ratio, to see how the spanwise error
+     enters the extrapolated value;
+   - try another extrapolation form;
+   - accept the result and change the limit.
+
+   Each changes the study after the failure, so the report would record it as your decision. Claude will
+   not change the limit or the lattice without that decision.
+2. Physical values: still `null`.
+
+---
+
 ## Session 2026-12-23 (3): Task 04, Julia package and the geometry module (`docs/tasks/TASK_04_julia_geometry.md`)
 
 Only the package skeleton and `Geometry.jl` with its tests were written. `Lattice.jl` was not started.

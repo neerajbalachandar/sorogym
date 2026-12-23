@@ -5,4 +5,6 @@ using Test
 
 @testset "SoRoGymSolver" begin
     include("test_geometry.jl")
+    include("test_lattice.jl")
+    include("test_loads_steady.jl")
 end
