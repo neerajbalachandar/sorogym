@@ -6,3 +6,14 @@ numpy==2.2.6
 pygame-ce==2.5.8
 swig==4.5.0
 typing_extensions==4.16.0
+
+# Environment layer (Task 02). Installed and tested in .venv on Python 3.10.12.
+# PyTorch comes in through stable-baselines3 only; the CPU build was installed first with
+#   .venv/bin/pip install --index-url https://download.pytorch.org/whl/cpu torch
+# (torch 2.14.1+cpu at the time of the Task 02 tests).
+stable-baselines3==2.9.2
+cma==4.6.0
+matplotlib==3.10.9
+PyYAML==6.0.5
+moviepy==2.2.1  # needed by gymnasium.wrappers.RecordVideo
+pytest==9.2.0   # tests

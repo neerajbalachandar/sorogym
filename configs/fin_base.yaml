@@ -1,0 +1,104 @@
+# SoRoGym base configuration of the fin environment (CLAUDE.md section 4.2, Task 02).
+# Flat YAML: one key per line, no nesting. Parsed strictly by python/sorogym/config.py:
+# an unknown or missing key is an error. A value of null means "not set yet"; any code
+# that needs such a value stops with an error that names the key.
+
+# ---------------------------------------------------------------------------
+# Fin design (FinDesign). Physical values; none are invented.
+# ---------------------------------------------------------------------------
+chord: null                          # metre; to be set from Zhong 2021 / the section's data
+span: null                           # metre; to be set from Zhong 2021 / the section's data
+pivot_position: null                 # metre behind the leading edge; to be set from Zhong 2021 / the section's data
+fin_mass: null                       # kilogram; to be set from Zhong 2021 / the section's data
+first_moment_about_pivot: null       # kilogram metre (S_p); to be set from Zhong 2021 / the section's data
+moment_of_inertia_about_pivot: null  # kilogram square metre (I_p); to be set from Zhong 2021 / the section's data
+joint_damping: null                  # newton metre second per radian (c); to be set from Zhong 2021 / the section's data
+spring_stiffness_minimum: null       # newton metre per radian; to be set from Zhong 2021 / the section's data
+spring_stiffness_maximum: null       # newton metre per radian; to be set from Zhong 2021 / the section's data
+lesp_critical_value: null            # dimensionless; to be set from Zhong 2021 / the section's data
+
+# ---------------------------------------------------------------------------
+# Design space (FinDesignSpace): search bounds of each design parameter, used only
+# by the co-design loop. Same units as above.
+# ---------------------------------------------------------------------------
+chord_lower_bound: null                          # to be set by the user (co-design search range)
+chord_upper_bound: null                          # to be set by the user (co-design search range)
+span_lower_bound: null                           # to be set by the user (co-design search range)
+span_upper_bound: null                           # to be set by the user (co-design search range)
+pivot_position_lower_bound: null                 # to be set by the user (co-design search range)
+pivot_position_upper_bound: null                 # to be set by the user (co-design search range)
+fin_mass_lower_bound: null                       # to be set by the user (co-design search range)
+fin_mass_upper_bound: null                       # to be set by the user (co-design search range)
+first_moment_about_pivot_lower_bound: null       # to be set by the user (co-design search range)
+first_moment_about_pivot_upper_bound: null       # to be set by the user (co-design search range)
+moment_of_inertia_about_pivot_lower_bound: null  # to be set by the user (co-design search range)
+moment_of_inertia_about_pivot_upper_bound: null  # to be set by the user (co-design search range)
+joint_damping_lower_bound: null                  # to be set by the user (co-design search range)
+joint_damping_upper_bound: null                  # to be set by the user (co-design search range)
+spring_stiffness_minimum_lower_bound: null       # to be set by the user (co-design search range)
+spring_stiffness_minimum_upper_bound: null       # to be set by the user (co-design search range)
+spring_stiffness_maximum_lower_bound: null       # to be set by the user (co-design search range)
+spring_stiffness_maximum_upper_bound: null       # to be set by the user (co-design search range)
+lesp_critical_value_lower_bound: null            # to be set by the user (co-design search range)
+lesp_critical_value_upper_bound: null            # to be set by the user (co-design search range)
+
+# ---------------------------------------------------------------------------
+# Flow and action bounds
+# ---------------------------------------------------------------------------
+free_stream_speed: null              # metre per second; to be set from Zhong 2021 / the section's data
+heave_amplitude_minimum: null        # metre; to be set from Zhong 2021 / the section's data
+heave_amplitude_maximum: null        # metre; to be set from Zhong 2021 / the section's data
+frequency_minimum: null              # hertz; to be set from Zhong 2021 / the section's data
+frequency_maximum: null              # hertz; to be set from Zhong 2021 / the section's data
+
+# ---------------------------------------------------------------------------
+# Disturbance, drawn once per episode with the environment's random generator.
+# Same model and names as backends/varflexi/fluid/src/freestream.jl and
+# backends/varflexi/config/fluid_params.yaml:
+#   V(x, t) = V0 + G (x - x_ref) + A sin(2 pi f t + phase + k . x)
+# Each amplitude component and the frequency are drawn uniformly between their
+# minimum and maximum; the phase is drawn uniformly in [0, 2 pi) when any amplitude is
+# non-zero. All zero here = no gust, as in VarFlExI's default configuration.
+# ---------------------------------------------------------------------------
+freestream_gradient: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # per second, row-major 3 by 3; VarFlExI default (no shear)
+freestream_oscillation_minimum: [0.0, 0.0, 0.0]  # metre per second, x y z; VarFlExI default (no gust)
+freestream_oscillation_maximum: [0.0, 0.0, 0.0]  # metre per second, x y z; VarFlExI default (no gust)
+freestream_wavenumber: [0.0, 0.0, 0.0]           # radian per metre, x y z; VarFlExI default
+freestream_frequency_minimum: 0.0                # hertz; VarFlExI default (no gust)
+freestream_frequency_maximum: 0.0                # hertz; VarFlExI default (no gust)
+freestream_reference: [0.0, 0.0, 0.0]            # metre; VarFlExI default
+
+# ---------------------------------------------------------------------------
+# Episode, task and backend
+# ---------------------------------------------------------------------------
+cycles_per_episode: 20               # flapping cycles per episode (max_episode_steps); SoRoGym choice, not from data
+task: efficiency                     # "efficiency" or "thrust" (Task 02, section 2.4)
+backend: julia_fin                   # "julia_fin" (not written yet) or "stub" (tests only, not physics)
+
+# ---------------------------------------------------------------------------
+# Rendering and output (off by default; cost nothing when off)
+# ---------------------------------------------------------------------------
+render_fps: 4                        # frames per second of recorded video; one frame per cycle; SoRoGym choice
+render_trace_length: 20              # cycles shown in the thrust and pitch traces; SoRoGym choice
+write_vtk_during_evaluation: false   # true: the backend writes VTK files in evaluation episodes (CLAUDE.md section 4.2)
+
+# ---------------------------------------------------------------------------
+# Baseline algorithms (Task 02, section 2.7). Numerical settings, SoRoGym choices, not tuned.
+# ---------------------------------------------------------------------------
+seed: 0                              # random seed of the algorithms; SoRoGym choice
+sine_controller_type: pure           # "pure" (SoftZoo PureSinWaveOpenLoop) or "basis" (SoftZoo SinWaveOpenLoop)
+sine_controller_strength: 1.0        # output scale in normalized action units; SoftZoo actuation_strength role
+sine_controller_omega_multiplier: 0.1  # cycles^-1 per unit omega, "pure" type; SoftZoo omega_mul role; SoRoGym choice
+sine_controller_number_of_waves: 4   # phase-shifted sines per omega, "basis" type; SoftZoo default n_sin_waves
+sine_controller_omegas: [0.5]        # radian per cycle, "basis" type; SoRoGym choice (SoftZoo's 30 is per simulation second)
+cmaes_generations: 5                 # SoRoGym choice
+cmaes_population: 8                  # SoRoGym choice
+cmaes_initial_step: 0.5              # CMA-ES initial standard deviation of controller parameters; SoRoGym choice
+cmaes_episodes_per_candidate: 1      # episodes averaged per score; SoRoGym choice
+ppo_total_timesteps: 20000           # environment steps (cycles) of PPO training; SoRoGym choice
+ppo_steps_per_update: 512            # stable-baselines3 n_steps; SoRoGym choice
+ppo_evaluation_episodes: 3           # episodes used to score a trained PPO policy; SoRoGym choice
+codesign_inner_loop: cmaes           # "cmaes" or "ppo"
+codesign_generations: 5              # SoRoGym choice
+codesign_population: 6               # SoRoGym choice
+codesign_initial_step: 0.3           # CMA-ES initial standard deviation, design vector normalized to [0, 1]; SoRoGym choice

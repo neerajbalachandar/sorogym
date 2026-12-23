@@ -1,0 +1,75 @@
+# =====================================================================
+# Experiment / study outputs (large; regenerate with the run scripts)
+# Tracked instead: cases.yaml, baseline configs, analysis scripts, and
+# the small post-processed outputs in */tables/ and */figures/.
+# =====================================================================
+studies/*/results/
+verification/*/results/
+/results/
+/solid/results/
+studies/logs/
+*.log
+
+# Raw solver output, wherever it lands
+*.h5
+*.xdmf
+*.xmf
+*.vtu
+*.vtk
+*.pvd
+*.pvtu
+
+# Legacy / ad-hoc output folders
+fluid-rvpm/fluid-result
+airfoil_output
+output
+
+# Top-level design figures (large) and submission bundle
+/figures/
+VarFlExI_arXiv_submission.zip
+*.zip
+
+# =====================================================================
+# Python / Julia / Jupyter
+# =====================================================================
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.venv/
+venv/
+
+# ML artifacts
+*.pth
+*.pt
+torch_extensions/
+
+# =====================================================================
+# LaTeX build files
+# =====================================================================
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
+
+# =====================================================================
+# Editors, tools, OS, secrets
+# =====================================================================
+.vscode/
+.idea/
+.codex
+.claude/settings.local.json
+.env
+.env.*
+*.swp
+.DS_Store
+
+# PNG check copies of the MMS paper figures
+studies/paper/figures/mms/.cache/
+studies/paper/figures/validation/.cache/
+studies/paper/figures/sweeps/.cache/

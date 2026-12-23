@@ -1,0 +1,7 @@
+$ PYTHONPATH=python .venv/bin/python -m sorogym.algorithms.cmaes_control --output-directory <scratch> --set backend=stub
+sorogym.config.ConfigError: these configuration values are not set yet (marked '# to be set from Zhong 2021 / the section's data' or '# to be set by the user'): ['chord', 'span', 'pivot_position', 'fin_mass', 'first_moment_about_pivot', 'moment_of_inertia_about_pivot', 'joint_damping', 'spring_stiffness_minimum', 'spring_stiffness_maximum', 'lesp_critical_value']
+exit status: 1
+
+$ PYTHONPATH=python .venv/bin/python -m sorogym.algorithms.cmaes_control --output-directory <scratch> --set chrod=1
+sorogym.config.ConfigError: overrides: unknown configuration keys ['chrod']
+exit status: 1

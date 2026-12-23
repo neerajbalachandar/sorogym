@@ -1,0 +1,32 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Free-space rVPM MMS on the Eulerian grid: errors against the exact field (spatial) and differences of successive $\Delta t$ (temporal); observed order in parentheses.}
+\label{tab:mms_vpm}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llllllll}
+\toprule
+ & $h$ [m] & $\sigma$ [m] & particles & $u$ & $\omega$ & $u$ (max) & $\omega$ (max) \\
+\midrule
+spatial & 0.03 & 0.039 & 552 & $5.68\times10^{-1}$ (--) & $6.98\times10^{-1}$ (--) & $6.42\times10^{-1}$ (--) & $7.48\times10^{-1}$ (--) \\
+ & 0.0212 & 0.0300591 & 1472 & $4.22\times10^{-1}$ (0.86) & $5.41\times10^{-1}$ (0.74) & $4.88\times10^{-1}$ (0.79) & $5.86\times10^{-1}$ (0.71) \\
+ & 0.015 & 0.0231895 & 4224 & $2.94\times10^{-1}$ (1.05) & $3.89\times10^{-1}$ (0.95) & $3.42\times10^{-1}$ (1.02) & $4.20\times10^{-1}$ (0.96) \\
+ & 0.0106 & 0.0178732 & 11752 & $1.94\times10^{-1}$ (1.20) & $2.63\times10^{-1}$ (1.13) & $2.26\times10^{-1}$ (1.20) & $2.81\times10^{-1}$ (1.16) \\
+ & 0.0075 & 0.0137886 & 33552 & $1.23\times10^{-1}$ (1.31) & $1.70\times10^{-1}$ (1.25) & $1.44\times10^{-1}$ (1.31) & $1.80\times10^{-1}$ (1.29) \\
+ & LS order &  &  & 1.11 & 1.02 & 1.09 & 1.03 \\
+\bottomrule
+\end{tabular}}
+\par\medskip
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{llll}
+\toprule
+ & $\Delta t$ [s] & $u$ & $\omega$ \\
+\midrule
+temporal (successive $\Delta t$) & 0.003 & $4.34\times10^{-6}$ (--) & $5.29\times10^{-6}$ (--) \\
+ & 0.0015 & $5.44\times10^{-7}$ (3.00) & $6.63\times10^{-7}$ (3.00) \\
+ & 0.00075 & $6.80\times10^{-8}$ (3.00) & $8.29\times10^{-8}$ (3.00) \\
+ & LS order & 3.00 & 3.00 \\
+\bottomrule
+\end{tabular}}
+\par\medskip
+\end{table*}

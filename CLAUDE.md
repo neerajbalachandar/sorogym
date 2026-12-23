@@ -1,0 +1,298 @@
+# SoRoGym: instructions for Claude Code
+
+Put this file at the root of the `sorogym` repository. It describes the work to
+do, the rules to keep, and the report to write at the end. The theory behind
+every part is in the companion document "SoRoGym theory: tunable-stiffness fin";
+follow its equations and sign conventions.
+
+## 1. What SoRoGym is
+
+SoRoGym is the solver and the reinforcement-learning environment in one
+repository, used for control co-design of soft robots in water. The first robot
+is a rigid fin that pitches passively about a torsional spring at its leading
+edge while its pivot is heaved by an actuator (after Zhong et al. 2021, Science
+Robotics, doi:10.1126/scirobotics.abe4088). The spring stiffness is a design
+variable, or a control input when it is tuned during a run.
+
+The previous solver, VarFlExI, is kept whole in `backends/varflexi/`.
+
+## 2. Rules
+
+- Do only what this file asks. In particular, do not:
+  - rerun the unchanged VarFlExI solver as a baseline;
+  - add quasi-steady polar or drag-correction checks;
+  - add reduced-order models, reachability or other co-design methods;
+  - replace the lifting surface with an immersed boundary method.
+- SoRoGym is built from VarFlExI step by step, not all at once. The copy in
+  `backends/varflexi/` may be changed, one part at a time, after the user approves
+  that change. Each change is logged in the update log and in
+  `docs/CHANGES_REPORT.md` with the files touched and why. The separate VarFlExI
+  repository is changed only when the user asks for it.
+- Never describe a test or a result that has not been run. Every number in a
+  report is copied from an output file that the run wrote.
+- Write labels, column names and log messages in full words (for example
+  "trailing edge", not "TE"; "generalized alpha", not "gen.-α").
+- Configuration files are flat YAML, parsed strictly (unknown keys are an
+  error), with a comment on each value saying where it comes from.
+- Ask the user before any `git commit`, `git push`, or deletion of files.
+
+## 3. Repository setup (only if not done yet)
+
+If `backends/varflexi/` does not exist, ask the user for the path of their
+`VarFlExI-solver` folder, then:
+
+```bash
+mkdir -p backends
+cp -r <path to VarFlExI-solver> backends/varflexi
+rm -rf backends/varflexi/.git
+mkdir -p julia python/sorogym/envs configs verification studies/common tests docs
+cp backends/varflexi/solid/utils/generalized_alpha_coefficients.py docs/generalized_alpha_coefficients_reference.py
+cp backends/varflexi/verification/mms_2/convergence.py verification/convergence.py
+cp backends/varflexi/.gitignore .gitignore
+```
+
+When committing later, `git add -f backends/varflexi/figures` is needed,
+because VarFlExI's `.gitignore` lists `/figures/`.
+
+## 4. Architecture
+
+| Part | Language | Location |
+| --- | --- | --- |
+| Solver (fluid, fin, coupling, shedding, output) | Julia | `julia/SoRoGymSolver/` (a Julia package with its own `Project.toml`) |
+| Wake particles | Julia, FLOWVPM from the FLOWUnsteady project | used as a dependency, not copied |
+| Environment, rendering, training scripts | Python | `python/sorogym/` |
+| Bridge | `juliacall` (PythonCall.jl), one process | `python/sorogym/bridge.py` |
+
+There are no sockets and no JSON exchange: Python calls Julia in the same
+process. FEniCS is not used by this fin case.
+
+### 4.1 Julia package `SoRoGymSolver`
+
+One file per module, each with unit tests in `julia/SoRoGymSolver/test/`:
+
+1. `Geometry.jl` — rectangular (later tapered) fin planform; lattice of N_c
+   chordwise by N_s spanwise panels; ring front segment at the quarter of each
+   panel, control point at three quarters; placement of the lattice for a given
+   heave h and pitch angle θ about the pivot at x_p (rigid rotation, exact for
+   large angles); surface velocity of every control point.
+2. `Lattice.jl` — unsteady vortex-lattice influence matrix of the rings
+   (regularized Biot–Savart kernel), right-hand side from free stream, gust,
+   wake and fin velocity, and solution of A Γ = r. Trailing-edge row shed into
+   the wake each step with its end-of-step strength (Katz and Plotkin 2001).
+3. `Wake.jl` — conversion of shed segments into rVPM particles and their
+   advance with FLOWVPM (rVPM formulation, fast multipole method, viscous core
+   spreading). Before writing it, read how `backends/varflexi/fluid/src/` and the
+   installed FLOWUnsteady/FLOWVPM packages add particles and evaluate the
+   particle-induced velocity at the control points, and reuse those calls. Do
+   not assume FLOWVPM function names; check them in the installed source.
+4. `Shedding.jl` — an abstract type `SheddingCriterion` with one function
+   `shed_condition(criterion, strip_state) -> (active::Bool, a0_target::Float64)`.
+   The strip state holds the chordwise panel strengths, the local free-stream
+   speed, the chord and the time step. Implement `LESPCriterion(critical_value)`:
+   estimate A_0 for each spanwise strip by a least-squares fit of the panel
+   bound-vortex strengths g_k = Γ_k − Γ_{k−1} to the integrated thin-airfoil series
+   (theory document, section "Leading-edge shedding"), using fewer Fourier
+   coefficients than chordwise panels. When |A_0| exceeds the critical value,
+   the strip is active and its target is the critical value with the sign of
+   A_0. The user will later add another criterion; nothing outside this file may
+   depend on LESP specifically.
+5. `Loads.jl` — Kutta–Joukowski force on every bound segment with the velocity
+   relative to the fin (without self-induced velocity), plus the unsteady panel
+   force ρ A_k (dΓ_k/dt) n_k with dΓ/dt by the second-order backward difference
+   at the new time level; total force, moment about the pivot (positive nose
+   up), and the force across the stream. The sign and size of the unsteady term
+   are fixed by the Theodorsen test (section 6); VarFlExI's version had the
+   wrong sign and about 2.5 times the correct size, so do not copy it.
+6. `Fin.jl` — rigid fin, one free coordinate θ:
+   I_p θ̈ + c θ̇ + k(t) θ = M_p + S_p ḧ cos θ, with h(t) prescribed (sinusoid with
+   a ramp). The heave actuator force is
+   F_h = m ḧ − S_p (θ̈ cos θ − θ̇² sin θ) − F_z. Time integration by the
+   generalized-alpha method; port the coefficients and update equations from
+   `docs/generalized_alpha_coefficients_reference.py` (Chung–Hulbert, old-state
+   weights) exactly.
+7. `Coupling.jl` — one monolithic solve per time step (theory document,
+   section "Coupled step"): predict θ; for a trial θ, place the fin, evaluate the
+   wake velocity at the control points (particles frozen), solve the lattice
+   with the LESP constraints of the active strips (shed strength as an extra
+   unknown per active strip; iterate the active set until it stops changing),
+   compute loads and the fin residual; Newton on θ with the derivative from one
+   extra fluid solve; then release trailing- and leading-edge particles and
+   advance the wake once. No strip added mass anywhere: the added mass comes
+   from the unsteady term.
+8. `Disturbance.jl` — port of `backends/varflexi/fluid/src/freestream.jl`
+   (mean flow, linear shear, travelling sinusoidal gust).
+9. `Diagnostics.jl` — per-step energy balance (actuator work against change in
+   kinetic and spring energy, joint dissipation and work on the fluid; include
+   the tendon work ½ (dk/dt) θ² when k changes), and total circulation of fin
+   plus wake. Written to CSV every step.
+10. `Output.jl` — VTK writer for the lattice, the particles and the fin every N
+    steps, for ParaView, plus a function returning the fin outline and particle
+    positions as arrays for the Python renderer.
+
+### 4.2 Python package `sorogym`
+
+- `bridge.py` — loads the Julia package through `juliacall` and exposes
+  `create_simulation(config)`, `run_cycle(action)`, `state_arrays()`.
+- `envs/fin_env.py` — `FinEnv(gymnasium.Env)`. One environment step is one
+  flapping cycle. Action: heave amplitude, frequency and spring stiffness for
+  the next cycle, within configured bounds. Observation: pitch amplitude, its
+  phase behind the heave, cycle-mean thrust, input power and pivot moment.
+  Disturbance: the gust model. Reward: efficiency or thrust, chosen in the
+  configuration. `render_mode` `"rgb_array"`: a matplotlib side view of the fin
+  outline and the particles coloured by strength, with small traces of thrust
+  and pitch; it must work with `gymnasium.wrappers.RecordVideo`. Rendering is
+  off by default and costs nothing when off. A configuration switch writes VTK
+  files during evaluation episodes.
+- `configs/fin_base.yaml` — all physical and numerical parameters. Leave the
+  fin geometry, mass, spring range and LESP critical value as explicit inputs
+  with a comment `# to be set from Zhong 2021 / the section's data`; do not
+  invent values for them.
+
+## 5. Order of work
+
+Build and test one module at a time in this order: Geometry, Lattice, Loads
+(steady), Wake, Loads (unsteady), Fin, Coupling, Shedding, Disturbance,
+Diagnostics, Output, Python bridge, environment, rendering. Do not start a
+module before the tests of the previous one pass.
+
+## 6. Verification (run each, report the actual numbers)
+
+Use `verification/convergence.py` for observed orders. Put each study in
+`verification/<name>/` with its script and output.
+
+1. Flat plate at a steady angle α: A_0 → α and higher coefficients → 0 as N_c
+   grows.
+2. Steady rectangular plate: lift slope tends to 2π per radian as the aspect
+   ratio grows.
+3. Impulsive start, high aspect ratio: lift history against Wagner's function.
+4. Small harmonic heave and pitch, high aspect ratio: lift and moment amplitude
+   and phase against Theodorsen's solution, including the non-circulatory part.
+   This fixes the unsteady term.
+5. Total circulation of fin plus wake constant to round-off.
+6. Energy balance per step and cumulative; mismatch must fall with refinement.
+7. Fin mass from 0.1 to 10 times its added mass at a fixed time step: the
+   coupled step converges for every ratio.
+8. Refinement in N_c, N_s and the time step.
+9. Manufactured solution with a negative control, following the design in
+   `backends/varflexi/verification/mms_2/README.md`: converges with the fin
+   velocity in the boundary condition, stalls without it.
+
+If a check fails, stop, report it in the changes report, and do not tune
+parameters to make it pass without saying so.
+
+Validation against Zhong 2021 (trend of best stiffness with frequency, pitch
+lag near 90° at resonance) is done only after the user sets the fin parameters
+from the paper.
+
+## 7. Changes report
+
+At the end, and after every work session, update `docs/CHANGES_REPORT.md` with:
+
+- every file added or changed, one line each on what it does and why;
+- every test and verification study run, with the command, the output file and
+  the numbers copied from it;
+- every check that failed or was not run, and why;
+- every deviation from this file or from the theory document, and why;
+- open issues and decisions the user must make.
+
+The report contains only what was actually done and run.
+
+## 8. Standing instructions from the user (added in conversation)
+
+- **Claude does not make git commits or pushes. The user makes them.**
+- Ask the user before implementing or testing anything big.
+- Never delete code that a later step may need, even if an instruction says to.
+  Solver output (results, logs, caches) may be deleted, since it can be regenerated.
+- SoRoGym is built from VarFlExI step by step, not all at once. The copy in
+  `backends/varflexi/` may be changed, one part at a time, after the user approves
+  that change. Each change is logged in the update log and in
+  `docs/CHANGES_REPORT.md` with the files touched and why. The separate VarFlExI
+  repository is changed only when the user asks for it.
+- Read this file before every task and update it after every change. New
+  entries go at the **top** of the update log below. Old entries are never
+  removed; they move down.
+
+---
+
+## Update log (newest first; never remove old entries)
+
+### 2026-12-23 (2): Task 02, environment layer, built and tested with the stub backend
+
+- **User decisions:** move to `python/sorogym/`, a `.venv` with CPU PyTorch, delete the
+  SoftZoo and EvoGym clones that were inside the repository, undo Claude's commit `15e5436`.
+  All four were done. The repository has no Claude commit; nothing is staged.
+- **Layout now:** `python/sorogym/{backends,design,tasks,envs,controllers,algorithms}/` plus
+  `config.py`; `configs/fin_base.yaml`; `tests/` (5 files); `pytest.ini`;
+  `docs/{CHANGES_REPORT.md, generalized_alpha_coefficients_reference.py, tasks/, test_logs/}`;
+  `julia/` (empty); `verification/convergence.py`; `backends/varflexi/` (unchanged, identical to `76562a3`).
+- **References (read only, outside the repository):** SoftZoo `/home/dysco/Neeraj/softzoo`
+  (`97919c4`) and EvoGym `/home/dysco/Neeraj/evogym` (`f63c649`). Files adapted from them
+  keep the MIT notice: `tasks/base.py`, `controllers/sine.py`, `controllers/random.py`
+  (SoftZoo); `envs/fin_env.py`, `envs/__init__.py`, `algorithms/codesign_loop.py` (EvoGym).
+- **Environment:** `.venv/` (Python 3.10.12). Run the tests with `.venv/bin/python -m pytest`,
+  and scripts with `PYTHONPATH=python .venv/bin/python -m sorogym.algorithms.<name> --output-directory <dir>`.
+- **Tests:** 19 passed, 6 warnings (`docs/test_logs/task02_pytest.txt`). Stub backend, not physics.
+- Physical values in `configs/fin_base.yaml` are still `null`. Details, deviations and open
+  decisions are in `docs/CHANGES_REPORT.md` (session 2026-12-23).
+
+### 2026-12-23: Two rules corrected (Task 02, part 0)
+
+- **Section 2** rule "`backends/varflexi/` is read-only ..." and **section 8** rule
+  "Nothing in the VarFlExI repository ... is changed from SoRoGym" were both replaced,
+  word for word, with the user's text: the copy in `backends/varflexi/` may be changed one
+  part at a time after the user approves each change (logged here and in
+  `docs/CHANGES_REPORT.md`); the separate VarFlExI repository is changed only when the
+  user asks for it.
+- **Why:** neither earlier rule was what the user said. The read-only rule came from the
+  withdrawn "what to keep from VarFlExI" report, and the section 8 wording was Claude's
+  over-reading of "nothing in varflexi should be affected". SoRoGym is built from VarFlExI
+  step by step, so the copy has to be changeable.
+- Fact kept from the removed section 8 text: `backends/varflexi/` is still a byte-for-byte
+  copy of VarFlExI commit `76562a3` (branch `final`). No backend file has been changed.
+- Task file saved as `docs/tasks/TASK_02_environment_layer.md`.
+
+### 2026-12-22 (2): Instructions replaced; VarFlExI left untouched
+
+- **CLAUDE.md** now holds the user's "SoRoGym: instructions for Claude Code" (sections 1–7,
+  word for word), plus section 8 with the user's standing instructions. These replace both
+  versions of the "what to keep from VarFlExI" report. The entries below are kept as history.
+- **VarFlExI repository restored:** tag `sorogym-base` deleted, branch `final` reset from
+  `8b3a7f6` to `76562a3` (`git reset --keep`, untracked results untouched). Neither was ever
+  pushed. The `run.sh` edit is gone, and `origin/final` was `76562a3` throughout.
+- **`backends/varflexi/run.sh`** restored to the VarFlExI original. The backend is now
+  identical to `76562a3`: all 325 files compared, 0 differences. This line still differs from
+  the local commit `15e5436`, so it shows as modified in `git status`.
+- **Not done yet; waiting for the user** (deletes and moves need approval, section 2):
+  - move to the section 3 layout: `sorogym/` package → `python/sorogym/`,
+    `sorogym/integrators/generalized_alpha.py` → `docs/generalized_alpha_coefficients_reference.py`,
+    remove the empty `sorogym/{boundary,integrators,disturbances,diagnostics}/`, add `julia/`;
+  - whether to undo the local commit `15e5436` (made by Claude before the no-commit rule);
+  - choice of Python environment and Julia project setup;
+  - the theory document "SoRoGym theory: tunable-stiffness fin" is not in the repository yet.
+
+### 2026-12-22: Steps 1–3 of the report (second version)
+
+- **VarFlExI repo** (`../VarFLEXI-rVPM-Fenics`, branch `final`): `run.sh` line 83 now reads
+  `PROJECT_DIR="${FLOWUNSTEADY_PROJECT:-$(cd "$ROOT_DIR/.." && pwd)}"`. Committed as
+  `8b3a7f6` on top of `76562a3` and tagged `sorogym-base`. **Not pushed.**
+- **Cleanup in SoRoGym:** the VarFlExI folders that had been copied into the SoRoGym root
+  (`config coupling figures fluid review solid studies verification`, 5,509 files, ~6.2 GB)
+  were deleted. First, all 325 tracked files were checked byte for byte against the VarFlExI
+  repo (identical), and the 5,188 extra files were checked: all were solver output
+  (`studies/*/results/`: vtu, h5, xmf, pvd, csv, json, logs), `__pycache__`, PNG check
+  copies (`studies/paper/figures/*/.cache/`) and large untracked design figures and a video
+  in `figures/`. No untracked code (`.py`/`.jl`/`.sh`) was among them. Every deleted file
+  still exists in the VarFlExI repo.
+- **`backends/varflexi/`** was created from `git archive sorogym-base`: exactly 325 files (37 MB).
+  The frozen MMS transfer baseline was copied back in (local only, see caveats).
+- **Package skeleton:** `sorogym/{envs,boundary,integrators,disturbances,diagnostics}/` with
+  `__init__.py`. Also `configs/ verification/ studies/common/ tests/ docs/`.
+  The report's command block still says `fluid,body`, but its layout (second version) says
+  `boundary/`. The layout was followed.
+- **Copied:** `generalized_alpha_coefficients.py` → `sorogym/integrators/generalized_alpha.py`;
+  `verification/mms_2/convergence.py` → `verification/convergence.py`. Both import cleanly
+  (stdlib + numpy/matplotlib only).
+- **`.gitignore`:** VarFlExI's patterns, with SoRoGym's existing `gym-env/` kept at the end.
+- SoRoGym's own `README.md` and `requirements.txt` (gymnasium deps) were kept as they were.
+- Not done yet: report step 4 of "Commands" (a short coupled `bash run.sh` from
+  `backends/varflexi/`), and the pushes of both repos. Both wait for the user's go-ahead.
