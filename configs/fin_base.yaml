@@ -73,7 +73,7 @@ freestream_reference: [0.0, 0.0, 0.0]            # metre; VarFlExI default
 # ---------------------------------------------------------------------------
 cycles_per_episode: 20               # flapping cycles per episode (max_episode_steps); SoRoGym choice, not from data
 task: efficiency                     # "efficiency" or "thrust" (Task 02, section 2.4)
-backend: julia_fin                   # "julia_fin" (not written yet) or "stub" (tests only, not physics)
+backend: julia_fin                   # "julia_fin" (not written yet), "julia_test" (test backend, not physics) or "stub" (tests only, not physics)
 
 # ---------------------------------------------------------------------------
 # Rendering and output (off by default; cost nothing when off)
@@ -102,3 +102,29 @@ codesign_inner_loop: cmaes           # "cmaes" or "ppo"
 codesign_generations: 5              # SoRoGym choice
 codesign_population: 6               # SoRoGym choice
 codesign_initial_step: 0.3           # CMA-ES initial standard deviation, design vector normalized to [0, 1]; SoRoGym choice
+
+# ---------------------------------------------------------------------------
+# Flow and numerical settings of the Julia solver (added in Task 06). Not set yet.
+# ---------------------------------------------------------------------------
+fluid_density: null                  # kilogram per cubic metre; to be set by the user (water of the experiment)
+lattice_chordwise_panels: null       # N_c; to be set once the solver is verified (numerical setting)
+lattice_spanwise_panels: null        # N_s; to be set once the solver is verified (numerical setting)
+steps_per_cycle: null                # time steps per flapping cycle; to be set once the solver is verified
+ramp_cycles: null                    # cycles over which the heave rises from 0 to full amplitude; to be set by the user
+generalized_alpha_spectral_radius: null  # rho_inf of the fin integrator; to be set (theory document: whether 0 is still needed has to be checked)
+
+# ---------------------------------------------------------------------------
+# julia_test backend only (test backend, not physics; Task 06). Not used by julia_fin.
+# ---------------------------------------------------------------------------
+test_pitch_mode: null                # "prescribed" or "oscillator"; julia_test backend only
+test_pitch_amplitude: null           # radian, prescribed mode; julia_test backend only
+test_pitch_phase_lag: null           # radian, pitch behind heave, prescribed mode; julia_test backend only
+test_wake_length_chords: null        # test particles are dropped this many chords behind the pivot; julia_test backend only
+
+# ---------------------------------------------------------------------------
+# Animations (Task 07); SoRoGym choices
+# ---------------------------------------------------------------------------
+animation_frames_per_second: 20      # frames per second of episode animations; SoRoGym choice
+animation_width_pixels: 1280         # frame width; SoRoGym choice
+animation_height_pixels: 800         # frame height; SoRoGym choice
+animation_gif_scale: 0.5             # GIF size relative to the video frame; SoRoGym choice

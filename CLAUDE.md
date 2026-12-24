@@ -217,6 +217,78 @@ The report contains only what was actually done and run.
 
 ## Update log (newest first; never remove old entries)
 
+### 2026-12-24 (4): Task 08, evaluation runner and comparison videos
+
+- **Added:**
+  - `scripts/evaluate.py`: `cycles.csv`, `substeps.csv`, `snapshots_episode_NNNN.npz`, video, VTK and `run_manifest.yaml`;
+    controllers constant, sine and ppo;
+  - `python/sorogym/manifest.py` (after VarFlExI's `run_case.py`);
+  - `python/sorogym/controllers/schedules.py`;
+  - `python/sorogym/visualize/episode_io.py` and `compare.py`, and `scripts/compare_episodes.py`;
+  - `tests/test_evaluation.py`.
+- **Changed:** `ppo_train.py` (`run_manifest.yaml` with the checkpoint; stable-baselines3 imported after Julia
+  starts), `bridge.py` (`start_before_torch`), `animate_episode.py` (shared controllers).
+- **Tests:** Julia 259 of 259; Python 46 of 46 (`docs/test_logs/task08_evaluation_runner.txt`).
+- **Demonstrations** (`docs/test_logs/task08_demonstrations.txt`):
+  - `docs/media/test_stiffness_comparison.mp4`: 320 frames, 1,156,609 bytes, one colour scale in all panels;
+  - the PPO pipeline check (train 2048 steps, evaluate with video, 240 frames) under `studies/test_backend_task08/`.
+    What the policy learned is not reported.
+- **Stopped here, as Task 08 says.** Next: `Wake.jl` and Wagner's check. Open: what to commit
+  (`studies/test_backend_task08/` 7.3 MB, `docs/media/`).
+
+### 2026-12-24 (3): Task 07, animations and ParaView output
+
+- **Added:**
+  - `FinEnv(record_snapshots=False)`;
+  - `python/sorogym/visualize/frames.py` (fixed limits and colour scale, watermark when the label says "not physics")
+    and `animate.py` (MP4 with imageio-ffmpeg, optional GIF);
+  - `julia/SoRoGymSolver/src/Output.jl` (hand-written legacy VTK, `.vtk.series`, README, side-view outline);
+  - VTK output in the test backend (evaluation episodes only, `set_vtk_directory`);
+  - `scripts/animate_episode.py`, `verification/paraview_reads_vtk/check_series.py`, `tests/test_animation.py`.
+- **Tests:** Julia 259 of 259; Python 42 of 42 (`docs/test_logs/task07_animation.txt`). The first Julia run had 2 failures
+  from a literal in the new test (0.075 against 0.1 − 0.025); the test was corrected, not the code.
+- **Media** (`docs/test_logs/task07_media.txt`):
+  - `test_prescribed_pitch.mp4` 1,344,129 bytes, `test_oscillator_stiffness.mp4` 1,925,376 bytes and `test_gust.mp4`
+    1,341,270 bytes;
+  - the VTK series `docs/media/vtk_test_prescribed_pitch/`: 483 files, 20,121,100 bytes, no file above 5 MB;
+  - ParaView 6.0 `pvpython` reads all 240 time steps. The system `pvpython` 5.13.1 fails on import.
+- **Open:** whether to commit the 20 MB VTK folder.
+
+### 2026-12-24 (2): Task 06, Julia bridge and kinematic test backend
+
+- **Part 0 (section 5):** the user moved the Python bridge forward from the end of section 5 to Task 06, for
+  the test backend only. The real fin backend (`julia_fin`) still waits for the coupled step.
+- **Julia for juliacall:** juliacall needs Julia 1.10.3 or later, and the system Julia is 1.10.2.
+  - On the user's decision, juliapkg installed a separate Julia 1.10.14 in `.venv/julia_env`, kept within
+    1.10.x by `python/sorogym/juliapkg.json`.
+  - The system Julia and the FLOWUnsteady environment are unchanged.
+  - First-time setup: `JULIA_DEPOT_PATH=$HOME/.julia:/tmp/$USER/.julia .venv/bin/python -c 'import juliapkg; juliapkg.resolve()'`.
+- **Added:**
+  - `python/sorogym/bridge.py` (`load_solver`, no stub fallback);
+  - `julia/SoRoGymSolver/src/TestKinematics.jl` ("Test backend, not physics.");
+  - `python/sorogym/backends/julia_test.py` (`JuliaTestBackend`, registered as `julia_test`, with `snapshots()`);
+  - `configs/fin_test_animation.yaml` (every value a test value, not from data);
+  - the tests, and `scripts/measure_test_backend_wall_time.py`.
+- **Changed:** `config.py` and `fin_base.yaml` (new keys; physical values still null), `fin_env.py` (NaN in
+  `info` given as None), `common.py`, `conftest.py` (juliacall before torch), the pins in `requirements.txt` and
+  `pyproject.toml`.
+- **Tests:**
+  - Julia 232 of 232; Python 32 of 32 (`docs/test_logs/task06_bridge_test_backend.txt`).
+  - Oscillator energy error observed order 2.030363, 2.061935, 2.042925.
+  - Kelvin bookkeeping kept to about 5e-16.
+  - About 10 millisecond per cycle (median) for the test values (`docs/test_logs/task06_wall_time.txt`).
+- **Open:** `.gitignore` ignores every `output/` folder, so the Task 05 verification outputs are not committed (user to decide).
+- **Run the Python tests** with `.venv/bin/python -m pytest -v -rP`. The Julia tests are run as before.
+
+### 2026-12-24 (1): Task 05 closed with condition (c′)
+
+- (c′) was defined by Claude and approved by the user: the lattice lift slope of check 2 against Prandtl's
+  lifting line for the same rectangular wing (Glauert, 400 odd terms). It passes if the relative difference
+  falls monotonically with aspect ratio.
+- **PASS:** −8.40 %, −4.31 %, −2.12 %, −1.04 %, −0.52 % at aspect ratios 4, 8, 16, 32, 64
+  (`verification/steady_lift_slope/output/lifting_line_log.txt`). Condition (c) stays recorded as failed.
+- Script: `verification/steady_lift_slope/run_lifting_line.jl`.
+
 ### 2026-12-23 (5): Task 05, lattice and steady loads; check 2 FAILED, stopped
 
 - **Part 0:** section 1 reworded to "at a pivot a distance x_p behind its leading edge (x_p = 0 is

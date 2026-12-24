@@ -1,0 +1,234 @@
+Task 07: animations and ParaView output (test backend, not physics). Test log, 2026-12-23T21:43:35Z
+The media commands and their output are in docs/test_logs/task07_media.txt.
+
+=== 1. Julia unit tests (system Julia 1.10.2)
+command: julia --project=julia/SoRoGymSolver -e 'using Pkg; Pkg.test()'
+     Testing SoRoGymSolver
+      Status `/tmp/jl_EjwSNv/Project.toml`
+  [440c4627] SoRoGymSolver v0.1.0 `~/FLOWUnsteady/sorogym/julia/SoRoGymSolver`
+  [37e2e46d] LinearAlgebra
+  [8dfed614] Test
+      Status `/tmp/jl_EjwSNv/Manifest.toml`
+  [440c4627] SoRoGymSolver v0.1.0 `~/FLOWUnsteady/sorogym/julia/SoRoGymSolver`
+  [56f22d72] Artifacts
+  [2a0f44e3] Base64
+  [b77e0a4c] InteractiveUtils
+  [8f399da3] Libdl
+  [37e2e46d] LinearAlgebra
+  [56ddb016] Logging
+  [d6f4376e] Markdown
+  [9a3f8284] Random
+  [ea8e919c] SHA v0.7.0
+  [9e88b42a] Serialization
+  [8dfed614] Test
+  [e66e0078] CompilerSupportLibraries_jll v1.1.0+0
+  [4536629a] OpenBLAS_jll v0.3.23+4
+  [8e850b90] libblastrampoline_jll v5.8.0+1
+     Testing Running tests...
+rigid motion, pitch angle 0.1 rad: largest change of a pairwise distance = 2.7755575615628914e-17 m over 1326 pairs
+rigid motion, pitch angle 0.6 rad: largest change of a pairwise distance = 2.7755575615628914e-17 m over 1326 pairs
+rigid motion, pitch angle 1.2 rad: largest change of a pairwise distance = 2.7755575615628914e-17 m over 1326 pairs
+uniform spacing: control-point fraction of the panel from 0.7499999999999996 to 0.7500000000000006; ring front-segment fraction from 0.2499999999999994 to 0.25; last ring back segment behind the trailing edge, fraction of the last panel: 0.2499999999999994 to 0.2499999999999994
+cosine spacing: control-point fraction of the panel from 0.7499999999999997 to 0.7500000000000003; ring front-segment fraction from 0.2499999999999999 to 0.25000000000000033; last ring back segment behind the trailing edge, fraction of the last panel: 0.25 to 0.25
+uniform spacing: sum of panel areas minus chord times span = -1.0408340855860843e-17 m²
+cosine spacing: sum of panel areas minus chord times span = 0.0 m²
+time 0.21 s: pitch angle 0.7597164460169462 rad, pitch rate -7.497474084335544 rad/s, heave 0.027532638770519438 m
+time increment 0.001 s: largest error of the surface velocity = 1.6847968806965596e-5 m/s
+time increment 0.0005 s: largest error of the surface velocity = 4.212048326845963e-6 m/s
+observed order of the central difference = 1.9999807761110004 (expected 2)
+segment kernel: induced velocity behind a +y segment = -0.9098282519565513, exact −0.909828251956552, relative error 8.541789239522559e-16
+segment kernel at a distance of one cutoff radius (1.0e-8 m) from the segment: 7.957747154594765e6 m/s
+square ring: velocity at the centre = -2.250790790392759, exact −2.2507907903927653
+influence matrix: largest difference from the ring-by-ring sum, relative to the largest entry = 1.2278831620135504e-16
+solved lattice (moving fin): largest normal velocity relative to the fin at a control point = 6.106226635438361e-16 m/s
+zero angle of attack: lift coefficient = 0.0, largest ring strength = 0.0
+2 degrees: spanwise asymmetry of the ring strengths = 5.954551344391279e-16, of the strip loads = 4.466123712203929e-16
+lift coefficient at 1 degree = 0.08153837540738278, at 2 degrees = 0.16305220948662594, ratio = 1.999699021129413 (2 if linear)
+coarse lattice, aspect ratio 4: lift slope 3.7643160219112484 per radian, elliptic wing 4.1887902047863905
+coarse lattice, aspect ratio 8: lift slope 4.670273643514785 per radian, elliptic wing 5.026548245743669
+coarse lattice, aspect ratio 16: lift slope 5.314473262987547 per radian, elliptic wing 5.585053606381854
+cutoff radius 1.0e-8 m divided by 10: relative change of the lift = 2.383151138167663e-15 (threshold 1e-6)
+aspect ratio 32, 8 × 128 panels, 2 degrees, leading-edge pivot: centre of pressure at 0.2483547383376234 of the chord (threshold: within 0.02 of 0.25)
+aspect ratio 16, 4 × 32 panels: Kutta–Joukowski lift 1.4956041480912996 N, pressure-jump normal force 1.4956517072425568 N, relative difference 3.1798279657558595e-5; against the normal force times cos(angle) 1.4947405966336613 N: relative difference 0.0005777266367041225
+aspect ratio 16, 8 × 64 panels: Kutta–Joukowski lift 1.4842458494182609 N, pressure-jump normal force 1.4842950933247578 N, relative difference 3.317662823142596e-5; against the normal force times cos(angle) 1.4833909008582156 N: relative difference 0.0005763474479657921
+    ramp and kinematics: largest relative difference from central differences 5.894732e-8
+    placement, prescribed mode: largest difference from Geometry.place 0.0 metre
+    placement, oscillator mode: largest difference from Geometry.place 0.0 metre
+    Kelvin, prescribed mode: largest deviation 5.551115e-16 square metre per second, 5.393777e-16 relative to the released strength; dropped strength -0.2940537
+    Kelvin, oscillator mode: largest deviation 4.163336e-16 square metre per second, 4.910624e-16 relative to the released strength; dropped strength -0.2601658
+    prescribed, 40 steps per cycle, cycle 3: theta0 0.3, largest sample 0.3 (lower bound 0.2990752); phase error of the sampled peaks 0.0 radian (bound 0.1570796); Fourier amplitude error 5.5511150000000004e-17, Fourier phase error 0.0
+    prescribed, 40 steps per cycle, cycle 4: theta0 0.3, largest sample 0.3 (lower bound 0.2990752); phase error of the sampled peaks 0.0 radian (bound 0.1570796); Fourier amplitude error 5.5511150000000004e-17, Fourier phase error 0.0
+    prescribed, 16 steps per cycle, cycle 3: theta0 0.3, largest sample 0.2989067 (lower bound 0.2942356); phase error of the sampled peaks 0.08539816 radian (bound 0.3926991); Fourier amplitude error 5.5511150000000004e-17, Fourier phase error -8.881784e-16
+    prescribed, 16 steps per cycle, cycle 4: theta0 0.3, largest sample 0.2989067 (lower bound 0.2942356); phase error of the sampled peaks 0.08539816 radian (bound 0.3926991); Fourier amplitude error 5.5511150000000004e-17, Fourier phase error -8.881784e-16
+    prescribed, 64 steps per cycle, cycle 3: theta0 0.3, largest sample 0.2997797 (lower bound 0.2996386); phase error of the sampled peaks -0.03832982 radian (bound 0.09817477); Fourier amplitude error -5.5511150000000004e-17, Fourier phase error -4.440892e-16
+    prescribed, 64 steps per cycle, cycle 4: theta0 0.3, largest sample 0.2997797 (lower bound 0.2996386); phase error of the sampled peaks -0.03832982 radian (bound 0.09817477); Fourier amplitude error -5.5511150000000004e-17, Fourier phase error -4.440892e-16
+    oscillator, spectral radius 0.9, 20 steps per cycle (natural angular frequency times time step 0.489893): relative energy error after 4 cycles 0.0009875187
+    oscillator, spectral radius 0.9, 40 steps per cycle (natural angular frequency times time step 0.2449465): relative energy error after 4 cycles 0.0003124437, observed order 1.660212
+    oscillator, spectral radius 0.9, 80 steps per cycle (natural angular frequency times time step 0.1224733): relative energy error after 4 cycles 7.648417e-5, observed order 2.030363
+    oscillator, spectral radius 0.9, 160 steps per cycle (natural angular frequency times time step 0.06123663): relative energy error after 4 cycles 1.831755e-5, observed order 2.061935
+    oscillator, spectral radius 0.9, 320 steps per cycle (natural angular frequency times time step 0.03061832): relative energy error after 4 cycles 4.445144e-6, observed order 2.042925
+    oscillator, spectral radius 1, 40 steps per cycle: relative energy error after 4 cycles 3.388132e-16
+Test Summary: | Pass  Total   Time
+SoRoGymSolver |  259    259  32.1s
+     Testing SoRoGymSolver tests passed 
+exit status: 0
+
+=== 2. Python tests (Julia 1.10.14 through juliacall)
+command: .venv/bin/python -m pytest -v -rP
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-9.2.0, pluggy-1.7.0 -- /home/dysco/FLOWUnsteady/sorogym/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/dysco/FLOWUnsteady/sorogym
+configfile: pytest.ini
+testpaths: tests
+collecting ... collected 42 items
+
+tests/test_algorithms.py::test_ppo_runs_a_few_thousand_steps PASSED      [  2%]
+tests/test_algorithms.py::test_cmaes_runs_a_few_generations PASSED       [  4%]
+tests/test_algorithms.py::test_codesign_loop_runs_two_designs PASSED     [  7%]
+tests/test_animation.py::test_frames_have_one_size_and_the_video_has_every_frame PASSED [  9%]
+tests/test_animation.py::test_axis_limits_and_colour_scale_fixed_over_the_episode PASSED [ 11%]
+tests/test_animation.py::test_watermark_for_backends_that_are_not_physics[JuliaTestBackend-test backend, not physics-True] PASSED [ 14%]
+tests/test_animation.py::test_watermark_for_backends_that_are_not_physics[StubBackend-stub backend, not physics-True] PASSED [ 16%]
+tests/test_animation.py::test_watermark_for_backends_that_are_not_physics[FakeBackend-fake backend for the watermark test-False] PASSED [ 19%]
+tests/test_animation.py::test_recording_with_a_backend_without_snapshots_is_an_error PASSED [ 21%]
+tests/test_animation.py::test_vtk_series_parses_and_matches_the_snapshots PASSED [ 23%]
+tests/test_animation.py::test_no_vtk_outside_evaluation_episodes PASSED  [ 26%]
+tests/test_animation.py::test_step_calls_snapshots_only_when_recording[False] PASSED [ 28%]
+tests/test_animation.py::test_step_calls_snapshots_only_when_recording[True] PASSED [ 30%]
+tests/test_config_and_design.py::test_base_config_loads_and_design_values_are_not_set PASSED [ 33%]
+tests/test_config_and_design.py::test_unknown_key_is_an_error PASSED     [ 35%]
+tests/test_config_and_design.py::test_missing_key_and_wrong_type_are_errors PASSED [ 38%]
+tests/test_config_and_design.py::test_design_space_vector_round_trip_clip_and_sample PASSED [ 40%]
+tests/test_fin_env.py::test_gymnasium_check_env[None] PASSED             [ 42%]
+tests/test_fin_env.py::test_gymnasium_check_env[rgb_array] PASSED        [ 45%]
+tests/test_fin_env.py::test_stable_baselines3_check_env PASSED           [ 47%]
+tests/test_fin_env.py::test_gymnasium_make[sorogym/FinEfficiency-v0] PASSED [ 50%]
+tests/test_fin_env.py::test_gymnasium_make[sorogym/FinThrust-v0] PASSED  [ 52%]
+tests/test_fin_env.py::test_gymnasium_make_without_set_values_stops PASSED [ 54%]
+tests/test_fin_env.py::test_action_maps_to_bounds_and_tasks_differ PASSED [ 57%]
+tests/test_fin_env.py::test_vtk_switch_reaches_backend_only_in_evaluation PASSED [ 59%]
+tests/test_fin_env.py::test_render_off_by_default_costs_nothing PASSED   [ 61%]
+tests/test_fin_env.py::test_record_video_writes_a_video PASSED           [ 64%]
+tests/test_julia_test_backend.py::test_bridge_loads_once_and_reuses_the_package PASSED [ 66%]
+tests/test_julia_test_backend.py::test_bridge_raises_a_clear_error_without_the_package PASSED [ 69%]
+tests/test_julia_test_backend.py::test_backend_is_registered_and_labelled PASSED [ 71%]
+tests/test_julia_test_backend.py::test_placement_from_snapshot_equals_geometry_place[prescribed] PASSED [ 73%]
+tests/test_julia_test_backend.py::test_placement_from_snapshot_equals_geometry_place[oscillator] PASSED [ 76%]
+tests/test_julia_test_backend.py::test_kelvin_bookkeeping_with_dropped_particles[prescribed] PASSED [ 78%]
+tests/test_julia_test_backend.py::test_kelvin_bookkeeping_with_dropped_particles[oscillator] PASSED [ 80%]
+tests/test_julia_test_backend.py::test_prescribed_mode_reproduces_amplitude_and_phase[1.5707963267948966] PASSED [ 83%]
+tests/test_julia_test_backend.py::test_prescribed_mode_reproduces_amplitude_and_phase[0.7] PASSED [ 85%]
+tests/test_julia_test_backend.py::test_fin_env_with_julia_test_backend_passes_check_env[None-prescribed] PASSED [ 88%]
+tests/test_julia_test_backend.py::test_fin_env_with_julia_test_backend_passes_check_env[None-oscillator] PASSED [ 90%]
+tests/test_julia_test_backend.py::test_fin_env_with_julia_test_backend_passes_check_env[rgb_array-prescribed] PASSED [ 92%]
+tests/test_julia_test_backend.py::test_fin_env_with_julia_test_backend_passes_check_env[rgb_array-oscillator] PASSED [ 95%]
+tests/test_sine_controller.py::test_pure_sine_matches_softzoo PASSED     [ 97%]
+tests/test_sine_controller.py::test_sine_basis_matches_softzoo PASSED    [100%]
+
+=============================== warnings summary ===============================
+tests/test_fin_env.py::test_gymnasium_check_env[None]
+tests/test_fin_env.py::test_gymnasium_check_env[rgb_array]
+tests/test_julia_test_backend.py::test_fin_env_with_julia_test_backend_passes_check_env[None-prescribed]
+tests/test_julia_test_backend.py::test_fin_env_with_julia_test_backend_passes_check_env[None-oscillator]
+tests/test_julia_test_backend.py::test_fin_env_with_julia_test_backend_passes_check_env[rgb_array-prescribed]
+tests/test_julia_test_backend.py::test_fin_env_with_julia_test_backend_passes_check_env[rgb_array-oscillator]
+  /home/dysco/FLOWUnsteady/sorogym/.venv/lib/python3.10/site-packages/gymnasium/utils/env_checker.py:317: UserWarning: [33mWARN: A Box observation space minimum value is -infinity. This is probably too low.[0m
+    logger.warn(
+
+tests/test_fin_env.py::test_gymnasium_check_env[None]
+tests/test_fin_env.py::test_gymnasium_check_env[rgb_array]
+tests/test_julia_test_backend.py::test_fin_env_with_julia_test_backend_passes_check_env[None-prescribed]
+tests/test_julia_test_backend.py::test_fin_env_with_julia_test_backend_passes_check_env[None-oscillator]
+tests/test_julia_test_backend.py::test_fin_env_with_julia_test_backend_passes_check_env[rgb_array-prescribed]
+tests/test_julia_test_backend.py::test_fin_env_with_julia_test_backend_passes_check_env[rgb_array-oscillator]
+  /home/dysco/FLOWUnsteady/sorogym/.venv/lib/python3.10/site-packages/gymnasium/utils/env_checker.py:321: UserWarning: [33mWARN: A Box observation space maximum value is infinity. This is probably too high.[0m
+    logger.warn(
+
+tests/test_fin_env.py::test_gymnasium_check_env[rgb_array]
+tests/test_julia_test_backend.py::test_fin_env_with_julia_test_backend_passes_check_env[rgb_array-prescribed]
+tests/test_julia_test_backend.py::test_fin_env_with_julia_test_backend_passes_check_env[rgb_array-oscillator]
+  /home/dysco/FLOWUnsteady/sorogym/.venv/lib/python3.10/site-packages/gymnasium/utils/env_checker.py:440: UserWarning: [33mWARN: Not able to test alternative render modes due to the environment not having a spec. Try instantiating the environment through `gymnasium.make`[0m
+    logger.warn(
+
+tests/test_fin_env.py::test_record_video_writes_a_video
+  /home/dysco/FLOWUnsteady/sorogym/.venv/lib/python3.10/site-packages/gymnasium/wrappers/rendering.py:292: UserWarning: [33mWARN: Overwriting existing videos at /tmp/pytest-of-dysco/pytest-3/test_record_video_writes_a_vid0 folder (try specifying a different `video_folder` for the `RecordVideo` wrapper if this is not desired)[0m
+    logger.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+______________________ test_ppo_runs_a_few_thousand_steps ______________________
+------------------------------ Captured log call -------------------------------
+WARNING  sorogym.algorithms:common.py:42 stub backend, not physics: every number from this run checks only that the code runs
+______________________ test_cmaes_runs_a_few_generations _______________________
+------------------------------ Captured log call -------------------------------
+WARNING  sorogym.algorithms:common.py:42 stub backend, not physics: every number from this run checks only that the code runs
+_____________________ test_codesign_loop_runs_two_designs ______________________
+------------------------------ Captured log call -------------------------------
+WARNING  sorogym.algorithms:common.py:42 stub backend, not physics: every number from this run checks only that the code runs
+WARNING  sorogym.algorithms:common.py:42 stub backend, not physics: every number from this run checks only that the code runs
+WARNING  sorogym.algorithms:common.py:42 stub backend, not physics: every number from this run checks only that the code runs
+___________ test_frames_have_one_size_and_the_video_has_every_frame ____________
+----------------------------- Captured stdout call -----------------------------
+frame sizes {(192, 320, 3)}, frames 24 (expected 24)
+video {'frames': 24, 'frame_size': (192, 320, 3), 'mp4': '/tmp/pytest-of-dysco/pytest-3/test_frames_have_one_size_and_0/episode.mp4', 'frames_per_second': 20.0, 'label': 'test backend, not physics', 'watermark': True, 'gif': '/tmp/pytest-of-dysco/pytest-3/test_frames_have_one_size_and_0/episode.gif'}, frames read back with imageio 24
+___________ test_axis_limits_and_colour_scale_fixed_over_the_episode ___________
+----------------------------- Captured stdout call -----------------------------
+first frame {'side': ((np.float64(-0.04364028497750161), np.float64(0.3436402739061129)), (np.float64(-0.05754494719361615), np.float64(0.05754494719361615))), 'top': ((np.float64(-0.1859108251648736), np.float64(0.4859108140934849)), (np.float64(-0.175), np.float64(0.175))), 'colour': (-0.037481347421511754, 0.037481347421511754, -0.037481347421511754, 0.037481347421511754), 'trace 0': ((np.float64(0.1), np.float64(2.4000000000000004)), (np.float64(-0.018850000000000002), np.float64(0.018850000000000002))), 'trace 1': ((np.float64(0.1), np.float64(2.4000000000000004)), (np.float64(-0.348), np.float64(0.348))), 'trace 2': ((np.float64(0.1), np.float64(2.4000000000000004)), (np.float64(-3.153062594979187), np.float64(3.153062594979188))), 'trace 3': ((np.float64(0.1), np.float64(2.4000000000000004)), (np.float64(-0.7800728437451596), np.float64(0.05771947277974246)))}
+last frame {'side': ((np.float64(-0.04364028497750161), np.float64(0.3436402739061129)), (np.float64(-0.05754494719361615), np.float64(0.05754494719361615))), 'top': ((np.float64(-0.1859108251648736), np.float64(0.4859108140934849)), (np.float64(-0.175), np.float64(0.175))), 'colour': (-0.037481347421511754, 0.037481347421511754, -0.037481347421511754, 0.037481347421511754), 'trace 0': ((np.float64(0.1), np.float64(2.4000000000000004)), (np.float64(-0.018850000000000002), np.float64(0.018850000000000002))), 'trace 1': ((np.float64(0.1), np.float64(2.4000000000000004)), (np.float64(-0.348), np.float64(0.348))), 'trace 2': ((np.float64(0.1), np.float64(2.4000000000000004)), (np.float64(-3.153062594979187), np.float64(3.153062594979188))), 'trace 3': ((np.float64(0.1), np.float64(2.4000000000000004)), (np.float64(-0.7800728437451596), np.float64(0.05771947277974246)))}
+_ test_watermark_for_backends_that_are_not_physics[JuliaTestBackend-test backend, not physics-True] _
+----------------------------- Captured stdout call -----------------------------
+JuliaTestBackend: label 'test backend, not physics', watermark True
+  fraction of pixels changed by the watermark 0.1046
+_ test_watermark_for_backends_that_are_not_physics[StubBackend-stub backend, not physics-True] _
+----------------------------- Captured stdout call -----------------------------
+StubBackend: label 'stub backend, not physics', watermark True
+  fraction of pixels changed by the watermark 0.1030
+_ test_watermark_for_backends_that_are_not_physics[FakeBackend-fake backend for the watermark test-False] _
+----------------------------- Captured stdout call -----------------------------
+FakeBackend: label 'fake backend for the watermark test', watermark False
+_______________ test_vtk_series_parses_and_matches_the_snapshots _______________
+----------------------------- Captured stdout call -----------------------------
+16 fin files, 16 particle files, expected 16 each
+_____________ test_step_calls_snapshots_only_when_recording[False] _____________
+----------------------------- Captured stdout call -----------------------------
+recording False: snapshots() called 0 times, 0 cycles kept
+_____________ test_step_calls_snapshots_only_when_recording[True] ______________
+----------------------------- Captured stdout call -----------------------------
+recording True: snapshots() called 3 times, 3 cycles kept
+______________ test_vtk_switch_reaches_backend_only_in_evaluation ______________
+------------------------------ Captured log call -------------------------------
+WARNING  sorogym.backends.stub:stub.py:42 stub backend, not physics: VTK output was requested; the stub backend writes no VTK files
+________________ test_bridge_loads_once_and_reuses_the_package _________________
+----------------------------- Captured stdout call -----------------------------
+Julia 1.10.14, active project /home/dysco/FLOWUnsteady/sorogym/julia/SoRoGymSolver/Project.toml
+first load 0.330 second, second call 0.000001 second, loads in this process 1
+_____________ test_bridge_raises_a_clear_error_without_the_package _____________
+----------------------------- Captured stdout call -----------------------------
+JuliaBridgeError: the Julia project of the solver was not found: /nonexistent/SoRoGymSolver/Project.toml does not exist
+________ test_placement_from_snapshot_equals_geometry_place[prescribed] ________
+----------------------------- Captured stdout call -----------------------------
+prescribed mode: largest difference of the snapshot panel corners from Geometry.place 0.0 metre
+________ test_placement_from_snapshot_equals_geometry_place[oscillator] ________
+----------------------------- Captured stdout call -----------------------------
+oscillator mode: largest difference of the snapshot panel corners from Geometry.place 0.0 metre
+__________ test_kelvin_bookkeeping_with_dropped_particles[prescribed] __________
+----------------------------- Captured stdout call -----------------------------
+prescribed mode: largest Kelvin deviation relative to the released strength 1.802e-16; dropped strength at the end -2.940537e-01 square metre per second
+__________ test_kelvin_bookkeeping_with_dropped_particles[oscillator] __________
+----------------------------- Captured stdout call -----------------------------
+oscillator mode: largest Kelvin deviation relative to the released strength 1.219e-16; dropped strength at the end -2.601658e-01 square metre per second
+___ test_prescribed_mode_reproduces_amplitude_and_phase[1.5707963267948966] ____
+----------------------------- Captured stdout call -----------------------------
+phase lag 1.570796: cycle 1, pitch amplitude 0.053891923480 (theta0 0.3), phase lag 1.090994216157
+phase lag 1.570796: cycle 2, pitch amplitude 0.255204970291 (theta0 0.3), phase lag 1.477839740186
+phase lag 1.570796: cycle 3, pitch amplitude 0.300000000000 (theta0 0.3), phase lag 1.570796326795
+phase lag 1.570796: cycle 4, pitch amplitude 0.300000000000 (theta0 0.3), phase lag 1.570796326795
+___________ test_prescribed_mode_reproduces_amplitude_and_phase[0.7] ___________
+----------------------------- Captured stdout call -----------------------------
+phase lag 0.700000: cycle 1, pitch amplitude 0.060082363825 (theta0 0.3), phase lag 0.538205452242
+phase lag 0.700000: cycle 2, pitch amplitude 0.266689352197 (theta0 0.3), phase lag 0.660883214958
+phase lag 0.700000: cycle 3, pitch amplitude 0.300000000000 (theta0 0.3), phase lag 0.700000000000
+phase lag 0.700000: cycle 4, pitch amplitude 0.300000000000 (theta0 0.3), phase lag 0.700000000000
+======================= 42 passed, 16 warnings in 36.13s =======================
+exit status: 0

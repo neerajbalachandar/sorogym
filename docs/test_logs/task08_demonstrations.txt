@@ -1,0 +1,130 @@
+Task 08 demonstrations (test backend, not physics). Commands and their output, 2026-12-23T21:50:53Z
+
+=== stiffness low (normalized stiffness action -1)
+command: .venv/bin/python scripts/evaluate.py --config configs/fin_test_animation.yaml --controller constant --action 0 0 -1 --episodes 1 --output-directory studies/test_backend_task08/stiffness_low --set test_pitch_mode=oscillator cycles_per_episode=8
+output_directory: studies/test_backend_task08/stiffness_low
+backend: julia_test
+label: test backend, not physics
+files: [run_manifest.yaml, cycles.csv, substeps.csv, snapshots_episode_0000.npz]
+episodes:
+- {episode: 0, seed: 1000, cycles: 8, terminated: false, total_reward: 78.35658924720506,
+  snapshots: 320}
+
+wall time 10.85 second
+exit status: 0
+
+=== stiffness middle (normalized stiffness action 0)
+command: .venv/bin/python scripts/evaluate.py --config configs/fin_test_animation.yaml --controller constant --action 0 0 0 --episodes 1 --output-directory studies/test_backend_task08/stiffness_middle --set test_pitch_mode=oscillator cycles_per_episode=8
+output_directory: studies/test_backend_task08/stiffness_middle
+backend: julia_test
+label: test backend, not physics
+files: [run_manifest.yaml, cycles.csv, substeps.csv, snapshots_episode_0000.npz]
+episodes:
+- {episode: 0, seed: 1000, cycles: 8, terminated: false, total_reward: 7.251719088240351,
+  snapshots: 320}
+
+wall time 10.51 second
+exit status: 0
+
+=== stiffness high (normalized stiffness action 1)
+command: .venv/bin/python scripts/evaluate.py --config configs/fin_test_animation.yaml --controller constant --action 0 0 1 --episodes 1 --output-directory studies/test_backend_task08/stiffness_high --set test_pitch_mode=oscillator cycles_per_episode=8
+output_directory: studies/test_backend_task08/stiffness_high
+backend: julia_test
+label: test backend, not physics
+files: [run_manifest.yaml, cycles.csv, substeps.csv, snapshots_episode_0000.npz]
+episodes:
+- {episode: 0, seed: 1000, cycles: 8, terminated: false, total_reward: 5.703283771305828,
+  snapshots: 320}
+
+wall time 10.73 second
+exit status: 0
+
+=== comparison video
+command: .venv/bin/python scripts/compare_episodes.py --runs studies/test_backend_task08/stiffness_low studies/test_backend_task08/stiffness_middle studies/test_backend_task08/stiffness_high --output docs/media/test_stiffness_comparison.mp4
+command: scripts/compare_episodes.py --runs studies/test_backend_task08/stiffness_low
+  studies/test_backend_task08/stiffness_middle studies/test_backend_task08/stiffness_high
+  --output docs/media/test_stiffness_comparison.mp4
+output: docs/media/test_stiffness_comparison.mp4
+frames: 320
+frames_read_back: 320
+longest_run_frames: 320
+colour_scales:
+- [-0.005736482003605446, 0.005736482003605446]
+- [-0.005736482003605446, 0.005736482003605446]
+- [-0.005736482003605446, 0.005736482003605446]
+watermark: true
+label: test backend, not physics
+runs:
+- {run: studies/test_backend_task08/stiffness_low, run_id: baa2c9d7e8be495490a0c1701bfde16a,
+  label: 'test backend, not physics', frames: 320}
+- {run: studies/test_backend_task08/stiffness_middle, run_id: 37ae970e47a647a18335f9f4a322d1ce,
+  label: 'test backend, not physics', frames: 320}
+- {run: studies/test_backend_task08/stiffness_high, run_id: 6895ef5de54f46019557a0e88c049db9,
+  label: 'test backend, not physics', frames: 320}
+bytes: 1129953
+
+wall time 50.75 second
+exit status: 0
+
+=== PPO pipeline check: training (what the policy learned is not reported)
+command: .venv/bin/python -m sorogym.algorithms.ppo_train --config configs/fin_test_animation.yaml --output-directory studies/test_backend_task08/ppo_training
+WARNING sorogym.algorithms: test backend, not physics: every number from this run checks only that the code runs
+INFO sorogym.backends.julia_test: test backend, not physics: created (pitch mode prescribed)
+INFO sorogym.backends.julia_test: test backend, not physics: created (pitch mode prescribed)
+wall time 39.25 second
+exit status: 0
+
+=== PPO pipeline check: evaluation with video
+command: .venv/bin/python scripts/evaluate.py --config configs/fin_test_animation.yaml --controller ppo --checkpoint studies/test_backend_task08/ppo_training/ppo_model.zip --episodes 1 --output-directory studies/test_backend_task08/ppo_evaluation --video
+output_directory: studies/test_backend_task08/ppo_evaluation
+backend: julia_test
+label: test backend, not physics
+files: [run_manifest.yaml, cycles.csv, substeps.csv, snapshots_episode_0000.npz, episode_0000.mp4]
+episodes:
+- episode: 0
+  seed: 1000
+  cycles: 6
+  terminated: false
+  snapshots: 240
+  video: {file: episode_0000.mp4, frames: 240, frames_read_back: 240, bytes: 1168640,
+    watermark: true}
+
+wall time 35.30 second
+exit status: 0
+
+=== sizes
+-rw-rw-r-- 1 dysco dysco 1129953 Dec 24 03:22 docs/media/test_stiffness_comparison.mp4
+2223977	studies/test_backend_task08/ppo_evaluation
+155246	studies/test_backend_task08/ppo_training
+1636310	studies/test_backend_task08/stiffness_high
+1634212	studies/test_backend_task08/stiffness_low
+1640870	studies/test_backend_task08/stiffness_middle
+(end of list of files larger than 5 MB)
+
+=== comparison video, made again after wrapping the panel titles (the first version's titles ran into each other)
+command: .venv/bin/python scripts/compare_episodes.py --runs studies/test_backend_task08/stiffness_low studies/test_backend_task08/stiffness_middle studies/test_backend_task08/stiffness_high --output docs/media/test_stiffness_comparison.mp4
+command: scripts/compare_episodes.py --runs studies/test_backend_task08/stiffness_low
+  studies/test_backend_task08/stiffness_middle studies/test_backend_task08/stiffness_high
+  --output docs/media/test_stiffness_comparison.mp4
+output: docs/media/test_stiffness_comparison.mp4
+frames: 320
+frames_read_back: 320
+longest_run_frames: 320
+colour_scales:
+- [-0.005736482003605446, 0.005736482003605446]
+- [-0.005736482003605446, 0.005736482003605446]
+- [-0.005736482003605446, 0.005736482003605446]
+watermark: true
+label: test backend, not physics
+runs:
+- {run: studies/test_backend_task08/stiffness_low, run_id: baa2c9d7e8be495490a0c1701bfde16a,
+  label: 'test backend, not physics', frames: 320}
+- {run: studies/test_backend_task08/stiffness_middle, run_id: 37ae970e47a647a18335f9f4a322d1ce,
+  label: 'test backend, not physics', frames: 320}
+- {run: studies/test_backend_task08/stiffness_high, run_id: 6895ef5de54f46019557a0e88c049db9,
+  label: 'test backend, not physics', frames: 320}
+bytes: 1156609
+
+wall time 47.49 second
+exit status: 0
+-rw-rw-r-- 1 dysco dysco 1156609 Dec 24 03:24 docs/media/test_stiffness_comparison.mp4

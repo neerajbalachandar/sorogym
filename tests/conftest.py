@@ -7,6 +7,14 @@ they make the code run, nothing more. configs/fin_base.yaml keeps its own values
 
 from __future__ import annotations
 
+# juliacall is imported before anything imports torch (stable-baselines3 does): juliacall warns
+# that the other order may crash the process (https://github.com/pytorch/pytorch/issues/78829).
+# This starts Julia once for the test session; the stub-backend tests do not use it (Task 06).
+try:
+    import juliacall  # noqa: F401
+except ImportError:  # the stub-backend tests still run without juliacall
+    pass
+
 import pytest
 
 from sorogym.config import DESIGN_KEYS, load_config

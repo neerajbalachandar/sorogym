@@ -1,0 +1,7 @@
+{
+  "model_path": "studies/test_backend_task08/ppo_training/ppo_model.zip",
+  "total_timesteps": 2048,
+  "mean_return": 10.130337,
+  "std_return": 0.0,
+  "backend": "test backend, not physics"
+}

@@ -20,6 +20,8 @@ from sorogym.tasks import make_task
 
 LOG = logging.getLogger("sorogym.algorithms")
 STUB_LABEL = "stub backend, not physics"
+TEST_LABEL = "test backend, not physics"
+NOT_PHYSICS_LABELS = {"stub": STUB_LABEL, "julia_test": TEST_LABEL}
 
 
 def make_env(design: FinDesign, config: dict, evaluation: bool = False, render_mode=None) -> FinEnv:
@@ -31,12 +33,14 @@ def make_env(design: FinDesign, config: dict, evaluation: bool = False, render_m
 
 
 def backend_label(config: dict) -> str:
-    return STUB_LABEL if config["backend"] == "stub" else config["backend"]
+    return NOT_PHYSICS_LABELS.get(config["backend"], config["backend"])
 
 
 def warn_if_stub(config: dict) -> None:
-    if config["backend"] == "stub":
-        LOG.warning("%s: every number from this run checks only that the code runs", STUB_LABEL)
+    """Warns when the backend is the stub or the Julia test backend (neither is physics)."""
+    if config["backend"] in NOT_PHYSICS_LABELS:
+        LOG.warning("%s: every number from this run checks only that the code runs",
+                    NOT_PHYSICS_LABELS[config["backend"]])
 
 
 def run_open_loop_episode(env: FinEnv, controller, seed: int) -> float:

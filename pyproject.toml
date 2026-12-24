@@ -27,6 +27,10 @@ dependencies = [
     "matplotlib==3.10.9",
     "PyYAML==6.0.5",
     "moviepy==2.2.1",
+    "juliacall==0.9.37",
+    "juliapkg==0.1.27",
+    "imageio==2.38.0",
+    "imageio-ffmpeg==0.8.2",
 ]
 
 [project.optional-dependencies]
@@ -35,3 +39,6 @@ test = ["pytest==9.2.0"]
 [tool.setuptools.packages.find]
 where = ["python"]
 include = ["sorogym*"]
+
+[tool.setuptools.package-data]
+sorogym = ["juliapkg.json"]  # Julia version limit for juliacall (Task 06)

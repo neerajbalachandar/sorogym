@@ -5,6 +5,401 @@ run is reported, and every number is copied from the output file named next to i
 
 ---
 
+## Session 2026-12-24 (4): Task 08, evaluation runner and comparison videos (`docs/tasks/TASK_08_evaluation_runner.md`)
+
+Built and checked with the stub and the Julia test backend. **Nothing here interprets a result physically.** Every number
+below checks files, frame counts and the pipeline. All tests pass: Julia 259 of 259, Python 46 of 46.
+As the task says, work stops here. The next task (the particle wake `Wake.jl` and Wagner's check) was not started.
+
+### Files added or changed
+
+| File | What and why |
+| --- | --- |
+| `scripts/evaluate.py` | The task's command line, plus `--set` and `--action`. It runs evaluation episodes and writes: <ul><li>`cycles.csv`: episode, cycle, the action, every `CycleResult` field, the reward;</li><li>`substeps.csv`: time, heave, pitch angle, force across the stream, streamwise force, moment about the pivot; only when snapshots are recorded;</li><li>`snapshots_episode_NNNN.npz` (see deviation 1);</li><li>`episode_NNNN.mp4` with `--video` and `vtk_episode_NNNN/` with `--vtk` (Task 07);</li><li>`run_manifest.yaml`.</li></ul>Controllers: <ul><li>`constant`;</li><li>`sine` (the stiffness schedule of Task 07);</li><li>`ppo`: loads the stable-baselines3 checkpoint, deterministic actions; the checkpoint's md5 goes in the manifest.</li></ul>`--design` takes a YAML or JSON file of design keys only. Episode seeds are configuration seed + 1000 + episode, as for the baselines. With the stub, `--video` and `--vtk` stop with "records no snapshots". |
+| `python/sorogym/manifest.py` | New: `git_state`, `new_manifest`, `write_manifest`, `finish_manifest`. After `backends/varflexi/studies/common/run_case.py`: <ul><li>run identifier (uuid), `created_utc` and `completed_utc`;</li><li>command and run folder;</li><li>git commit and `dirty_worktree` (`git status --porcelain --untracked-files=no`);</li><li>status "running", then "completed" or "failed" (with the error).</li></ul>The evaluation manifest also records the backend name, the label ("test backend, not physics" or "stub backend, not physics"), `not_physics`, the configuration, the design, the controller, the seeds, the units of the CSV columns, the files written and a summary per episode. |
+| `python/sorogym/algorithms/ppo_train.py` | Already saved `ppo_model.zip` and its path in `ppo_train_result.json`. It now also writes `run_manifest.yaml` with the checkpoint path. stable-baselines3 is imported inside `train_ppo`, after `bridge.start_before_torch`, so a Julia backend starts before torch. `main` takes `argv`, for the tests. |
+| `python/sorogym/bridge.py` | `start_before_torch(backend_name)`. |
+| `python/sorogym/controllers/schedules.py` | New: `ConstantController` and `stiffness_sine_controller`, shared by `animate_episode.py` (changed to use them) and `evaluate.py`. |
+| `python/sorogym/visualize/episode_io.py` | New: `save_episode_snapshots` and `load_episode_snapshots` (compressed `.npz`). |
+| `python/sorogym/visualize/compare.py` | New: `ComparisonRenderer` for two or three runs, one column each: side view, pitch angle and force across the stream. <ul><li>Shared axis limits and colour scale, from all snapshots of all runs.</li><li>Shared time: each frame shows every run's last snapshot at or before the clock of the longest run, so the video has the longest run's frame count.</li><li>A title per column; one colour bar; the Task 07 watermark.</li></ul> |
+| `scripts/compare_episodes.py` | The task's command line, plus `--episode`. Panel titles (run folder, controller with its action, design) come from each run's manifest and `cycles.csv`, wrapped to short lines. It reads the video back and prints a summary. |
+| `tests/test_evaluation.py` | Tests 1 to 4 (below). |
+| `docs/media/test_stiffness_comparison.mp4`, `studies/test_backend_task08/` | The demonstrations (below). |
+| `docs/test_logs/task08_evaluation_runner.txt`, `task08_demonstrations.txt` | Test log and demonstration log. |
+
+### Tests run
+
+Log: `docs/test_logs/task08_evaluation_runner.txt`.
+- **Julia:** "SoRoGymSolver | 259 259", exit status 0.
+- **Python:** `.venv/bin/python -m pytest -v -rP` gives "46 passed, 16 warnings", exit status 0: 42 earlier tests and 4 new ones.
+  The small test runs use 8 sub-steps per cycle and 320 × 192 pixels.
+
+| Test | Result (copied from the log) |
+| --- | --- |
+| 1 and 2, test backend: `evaluate.py --controller sine --episodes 2 --video --vtk`, 3 cycles | Every file of Part 1 present for both episodes. "cycles.csv rows 6 (expected 6), substeps.csv rows 48 (expected 48)". Video read back with 24 frames; 24 fin files in `vtk_episode_0001`. Manifest: backend `julia_test`, label "test backend, not physics", `not_physics` true, status completed, git commit and dirty flag present. |
+| 1 and 2, stub: `--controller constant --design design.json`, 4 cycles | Files exactly `cycles.csv` and `run_manifest.yaml`, as Part 1 says when no snapshots are recorded. `cycles.csv` has 4 rows. Manifest: backend `stub`, label "stub backend, not physics", the design value from the file (joint damping 0.002). `--video` with the stub stops with "records no snapshots". |
+| 3: a checkpoint from `ppo_train.main` (64 steps) loads in `evaluate.py --controller ppo --video`, 4 cycles | Training manifest status completed, with the checkpoint `ppo_model.zip`. The evaluation completes: 4 rows in `cycles.csv`, 32 video frames read back. |
+| 4: comparison of runs of 2, 3 and 2 cycles | "frames 24, read back 24, longest run 24". All three colour scales are [−0.02705084141408052, 0.02705084141408052]; watermark True. The scales are the same after drawing the last frame, and equal the largest \|strength\| of all runs. A single run is refused. |
+
+`scripts/animate_episode.py` was run again after its controllers moved (section 3 of the log): 16 frames written and
+16 read back, exit status 0.
+
+### Demonstrations with the test backend (`docs/test_logs/task08_demonstrations.txt`)
+
+**1. Stiffness comparison.** Three `evaluate.py` runs:
+- setup: `--set test_pitch_mode=oscillator cycles_per_episode=8`, constant action `0 0 −1`, `0 0 0` and `0 0 1`;
+- that is heave amplitude 0.0125 m, frequency 1.25 Hz, and stiffness 0.002, 0.016 and 0.03 N m per radian, the low,
+  middle and high stiffness of `configs/fin_test_animation.yaml`;
+- run folders: `studies/test_backend_task08/stiffness_{low,middle,high}`.
+
+Then `compare_episodes.py` made `docs/media/test_stiffness_comparison.mp4`:
+- 320 frames written and 320 read back, the longest run 320;
+- one colour scale ±0.005736482003605446 in all three panels; watermark True;
+- 1,156,609 bytes.
+
+The video was made twice. In the first version (1,129,953 bytes) the long panel titles ran into each other, so they were
+wrapped and the video was made again from the same runs. Both are in the log.
+
+**2. PPO pipeline check.**
+- **Training:** `.venv/bin/python -m sorogym.algorithms.ppo_train --config configs/fin_test_animation.yaml --output-directory
+  studies/test_backend_task08/ppo_training`, with the configuration's 2048 steps (cycles), 256 per update. Exit status 0,
+  39.25 seconds. The manifest has status completed, checkpoint `studies/test_backend_task08/ppo_training/ppo_model.zip` and
+  2048 total steps.
+- **Evaluation:** `scripts/evaluate.py --controller ppo --checkpoint …/ppo_model.zip --episodes 1 --video` into
+  `studies/test_backend_task08/ppo_evaluation`. Exit status 0: 6 cycles, 240 video frames written and read back.
+- This only checks that a trained policy can be loaded, run and filmed. As the task says, what the policy learned is not
+  reported; the return lines were filtered out of the log.
+
+**Sizes.**
+- `docs/media/test_stiffness_comparison.mp4`: 1,156,609 bytes.
+- `studies/test_backend_task08/`: stiffness runs 1,634,212, 1,640,870 and 1,636,310 bytes; ppo_training 155,246 bytes;
+  ppo_evaluation 2,223,977 bytes (`du -sb`). The largest single file is a 1.6 MB `.npz`.
+- No file is larger than 5 MB.
+
+### Deviations
+
+1. **`evaluate.py` also writes `snapshots_episode_NNNN.npz`** when snapshots are recorded. The comparison of Part 2 needs
+   the particles and the panel corners of finished runs, and `substeps.csv` does not hold them.
+2. **The stub backend writes only `cycles.csv` and `run_manifest.yaml`.** It records no snapshots, so it can give no
+   `substeps.csv`, video or VTK files (Part 1: "only when snapshots are recorded"). Test 1 checks that for the stub.
+3. **The manifest label is the backend's own label.** For the stub it is "stub backend, not physics", not "test
+   backend, not physics"; `not_physics` is true for both.
+4. **The manifest follows the pattern of `run_case.py`, not the code.** That file prepares VarFlExI's three-file
+   configurations, which SoRoGym does not have. `sorogym/manifest.py` keeps its fields: run identifier, times, git
+   commit and dirty flag, status.
+5. **Run folders are under `studies/test_backend_task08/`, not in a folder named `output`,** because `.gitignore` ignores
+   every folder named `output` (Task 06, open issue 1).
+
+### Open issues and decisions for the user
+
+1. Whether to commit `studies/test_backend_task08/` (7.3 MB of test-backend runs) and the media files. No single file is
+   above 5 MB; the Task 07 VTK folder is 20 MB in total.
+2. The open issues of Tasks 06 and 07 still stand: `.gitignore` and `output/`, the shared depot registry, and the system
+   `pvpython`.
+3. Next task, not started: the particle wake (`Wake.jl`) and Wagner's check.
+
+---
+
+## Session 2026-12-24 (3): Task 07, animations and ParaView output (`docs/tasks/TASK_07_animation.md`)
+
+Built and checked with the Julia test backend. **Every frame and file is from the test backend, not physics**, and
+carries the label. All tests pass: Julia 259 of 259, Python 42 of 42.
+
+### Files added or changed
+
+| File | What and why |
+| --- | --- |
+| `python/sorogym/envs/fin_env.py` | Constructor argument `record_snapshots=False`. <ul><li>When on, each `step` appends the backend's `snapshots()` to `env.episode_snapshots`, which `reset` clears.</li><li>A backend without `snapshots()` raises "has no snapshots() method" at construction.</li><li>When off, `snapshots()` is never called (test 5).</li><li>`render()` and `RecordVideo` are unchanged (one frame per cycle).</li><li>The Gymnasium factory passes the argument through.</li></ul> |
+| `python/sorogym/visualize/__init__.py`, `frames.py` | `EpisodeRenderer`. <ul><li>A first pass over all snapshots fixes the limits and the colour scale.</li><li>Layout: side view (fin as a thick line, pivot marker, faint heave path, particles on `RdBu_r`, red positive), a colour bar, the top view (fin outline and particles), traces of heave, pitch angle, force across the stream and streamwise force with a moving marker, and the title line (time, cycle, heave amplitude, frequency, stiffness).</li><li>A watermark with the label whenever it contains "not physics".</li><li>Matplotlib `Figure` on the Agg canvas; the artists are built once and updated.</li></ul> |
+| `python/sorogym/visualize/animate.py` | `write_mp4` (imageio with imageio-ffmpeg, H.264, yuv420p), `write_gif` (reduced by `animation_gif_scale`), `write_episode_video`, and `count_video_frames`, which reads a video back with imageio. Frame rate and size come from the configuration. |
+| `julia/SoRoGymSolver/src/Output.jl` | New, CLAUDE.md section 4.1 item 10. Hand-written legacy VTK, ASCII, no new Julia dependency: <ul><li>`write_fin_vtk`: POLYDATA quads, cell data `ring_strength`;</li><li>`write_particles_vtk`: points with one vertex each, point data `strength` and `release_time`;</li><li>`vtk_file_name` (`fin_0000.vtk`, …);</li><li>`write_vtk_series` (ParaView `.vtk.series` with times in seconds) and `write_vtk_readme`;</li><li>`side_view_outline`, the arrays for the Python renderer, now also used by `TestKinematics`.</li></ul> |
+| `julia/SoRoGymSolver/src/TestKinematics.jl` | `write_test_cycle_vtk(directory, snapshots, first_index)` writes the files of one cycle; the outline now comes from `Output.side_view_outline`. |
+| `julia/SoRoGymSolver/src/SoRoGymSolver.jl` | Includes and exports `Output`, before `TestKinematics`. |
+| `julia/SoRoGymSolver/test/test_output.jl`, `test/runtests.jl` | Round-trip tests of the VTK writers with a small reader: counts, exact values, the quad corner order, an empty particle file, the series and the README. Plus the side-view outline. |
+| `python/sorogym/backends/julia_test.py` | VTK output. <ul><li>When the configuration it receives has `write_vtk_during_evaluation` true (the environment sets it only in evaluation episodes), every cycle writes its files through `Output.jl` into `vtk_directory` (`set_vtk_directory`), continuing the numbering; then the two `.vtk.series` files and `README.txt`.</li><li>The numbering restarts after `reset`.</li><li>With VTK on and no folder set, `create` raises a clear error.</li><li>`run_cycle` now reads the snapshots through a private `_snapshot_arrays`, so that the environment's calls of `snapshots()` can be counted.</li></ul> |
+| `scripts/animate_episode.py` | The task's command line, plus `--set`, `--action` and `--seed`. <ul><li>`constant`: the normalized action, default 0 0 0, the middle of the bounds.</li><li>`sine`: SoftZoo's `PureSinWaveOpenLoop` on the stiffness only, one period over the episode.</li></ul>It runs one evaluation episode with recording on and writes the MP4, and if asked the GIF (`<name>.gif`) and the VTK series (`<folder>/vtk_<name>/`). It reads the video back and prints a summary in YAML. |
+| `verification/paraview_reads_vtk/check_series.py` | New: opens a series in ParaView (`pvpython`) and prints the time steps, counts and array ranges that ParaView reads. An extra check, not asked for by the task. |
+| `tests/test_animation.py` | Tests 1 to 5 (below), plus two error cases. |
+| `docs/media/test_prescribed_pitch.mp4`, `test_oscillator_stiffness.mp4`, `test_gust.mp4`, `vtk_test_prescribed_pitch/` | The media (below). |
+| `docs/test_logs/task07_animation.txt`, `task07_media.txt`, `task07_julia_run1_test_literal_error.txt` | Test log, media log and a failed first Julia run (see "Tests run"). |
+
+`requirements.txt` and `pyproject.toml` already pin imageio 2.38.0 and imageio-ffmpeg 0.8.2 (done in Task 06).
+
+### Tests run
+
+Log: `docs/test_logs/task07_animation.txt`.
+
+**Julia.** Command: `julia --project=julia/SoRoGymSolver -e 'using Pkg; Pkg.test()'`. Result: "SoRoGymSolver | 259 259",
+exit status 0. `Manifest.toml` md5 is unchanged (22e8d6dafd147af58ff4b744cde84dc2).
+- **First run: 257 passed, 2 failed** (log `docs/test_logs/task07_julia_run1_test_literal_error.txt`).
+- Both failures were in the new outline test. It wrote the trailing edge as the literal 0.075, while the code computes
+  c − x_p = 0.1 − 0.025, so the two differed in the last bit (0.07335231860431113 against 0.07335231860431111).
+- The expected value in the test was changed to 0.1 − 0.025; the code was not changed.
+
+**Python.** Command: `.venv/bin/python -m pytest -v -rP`. Result: "42 passed, 16 warnings", exit status 0. That is
+32 earlier tests and 10 new ones (`tests/test_animation.py`). Episodes: 8 sub-steps per cycle, 320 × 192 pixels.
+
+| Test | Result (copied from the log) |
+| --- | --- |
+| 1. One frame size; the video has the expected number of frames | "frame sizes {(192, 320, 3)}, frames 24 (expected 24)"; "frames read back with imageio 24"; GIF 24 frames, 160 × 96 |
+| 2. Limits and colour scale the same in the first and last frame | equal. Side view x (−0.04364028497750161, 0.3436402739061129), z (−0.05754494719361615, 0.05754494719361615); colour ±0.037481347421511754. Every panel corner and particle of the episode is inside the limits, and the colour limit is the largest \|strength\|. |
+| 3. Watermark | test backend: "watermark True", 0.1046 of the pixels changed by it. Stub label: "watermark True", 0.1030. Fake backend ("fake backend for the watermark test"): "watermark False". |
+| 3b. Recording with the stub backend | error "has no snapshots", as specified |
+| 4. Each VTK file parses, the counts match the snapshot, and the numbering is continuous | "16 fin files, 16 particle files, expected 16 each". <ul><li>The header, the point, cell and particle counts, the values (exactly) and the names `fin_0000.vtk` to `fin_0015.vtk` match.</li><li>The series has 16 entries; the README has the label.</li></ul> |
+| 4b. No VTK files outside evaluation episodes | passed |
+| 5. With recording off, `step` does not call `snapshots()` | "recording False: snapshots() called 0 times, 0 cycles kept"; "recording True: snapshots() called 3 times, 3 cycles kept" |
+
+**ParaView check (extra).** The system `pvpython` (`/usr/bin/pvpython`, ParaView 5.13.1) failed in `import paraview.simple`
+with "String token collision vtkDGEdge and vtkDGEdge" and hung; Claude stopped those runs. This is a problem of that
+installation, not of the files. The check was run with `pvpython` of
+`/home/dysco/FLOWUnsteady/ParaView-6.0.0-RC1-MPI-Linux-Python3.12-x86_64`, which `/usr/local/bin/paraview` points to:
+- **Fin series:** "240 time steps, first 0.02 second, last 4.8 second", 45 points and 32 cells per step, cell array `ring_strength`.
+- **Particle series:** 8 points at the first step and 1408 at the last, point arrays `strength` and `release_time`.
+- Log: `docs/test_logs/task07_media.txt`, section 4.
+
+### Media made with the test backend (`docs/test_logs/task07_media.txt`)
+
+All three use `configs/fin_test_animation.yaml`: 1280 × 800 pixels at 20 frames per second, a constant action at the middle
+of the bounds (0.0125 m, 1.25 Hz, 0.016 N m per radian) unless stated otherwise, and seed 0.
+
+| File | How | Frames (written / read back) | Size |
+| --- | --- | --- | --- |
+| `docs/media/test_prescribed_pitch.mp4` | prescribed pitch, constant action, 6 cycles, `--vtk` | 240 / 240 | 1,344,129 bytes |
+| `docs/media/test_oscillator_stiffness.mp4` | `--set test_pitch_mode=oscillator`, sine controller on the stiffness, 8 cycles. Stiffness per cycle: 0.016, 0.025899494767189023, 0.03, 0.025899494767189023, 0.016, 0.006100505232810974, 0.002, 0.006100505232810974 N m per radian | 320 / 320 | 1,925,376 bytes |
+| `docs/media/test_gust.mp4` | as the first, with a gust: amplitude (0, 0, 0.03) m/s, 0.8 Hz, wavenumber (−25.132741228718345, 0, 0) per metre (−2πf/U∞, so the gust travels downstream with the free stream), phase drawn from the seed 5.735012432197602 radian | 240 / 240 | 1,341,270 bytes |
+| `docs/media/vtk_test_prescribed_pitch/` | VTK series of the first case | 240 fin files, 240 particle files, 2 series files, README.txt (483 files) | 20,121,100 bytes in total (the script's sum); `du -sb` 20141580 |
+
+- **No file is larger than 5 MB.** The largest are the MP4 files; a VTK file is at most about 85 kB. The VTK folder
+  is 20 MB in total, so the user may not want to commit it.
+- No GIF was put in `docs/media`: a 3-cycle GIF at 640 × 400 was 4,349,550 bytes in a trial in the scratchpad, against
+  534,255 bytes for the MP4. The GIF path is tested in test 1.
+- Wall time: 64.98, 84.82 and 60.55 seconds (rendering at about 0.1 second per frame plus the episode; the first
+  includes the VTK files).
+
+### Deviations
+
+1. **The watermark text is the backend's label**, "test backend, not physics" for `julia_test` and "stub backend,
+   not physics" for the stub, not always "test backend, not physics". It is shown whenever the label contains
+   "not physics", as test 3 asks.
+2. **The stub case of test 3 uses test-backend snapshots with the stub's label.** The stub has no `snapshots()`, and Part 1
+   says such a backend must raise when recording is on, so stub episodes cannot be recorded.
+3. **`.vtk.series` files and a pvpython check were added.** The task asked only for numbered files, which ParaView
+   also groups; the series files give ParaView the times in seconds.
+4. **Equal scale is computed by hand.** The side and top views use the same metre per pixel along both axes, computed
+   from each panel's box. Matplotlib's `adjustable="datalim"` moved the fixed limits and cut the fin out of the side view
+   in the first trial frame, so it is not used.
+5. **VTK numbering restarts after every `reset`.** A run of several episodes must give each episode its own folder
+   (`set_vtk_directory`); Task 08's runner does that.
+
+### Open issues and decisions for the user
+
+1. Commit the 20 MB VTK folder `docs/media/vtk_test_prescribed_pitch/` or not (no single file is above 5 MB).
+2. The system ParaView 5.13.1 `pvpython` fails on import (above); the ParaView 6.0 copy works.
+
+---
+
+## Session 2026-12-24 (2): Task 06, Julia bridge and kinematic test backend (`docs/tasks/TASK_06_bridge_test_backend.md`)
+
+**Everything the test backend produces is a test result, not physics.** Every output carries the label
+"test backend, not physics". All tests pass: Julia 232 of 232, Python 32 of 32.
+
+### Part 0: CLAUDE.md
+
+The update log records that the user moved the Python bridge forward from the end of section 5 to this
+task, for the test backend only. The real fin backend (`julia_fin`) still waits for the coupled step.
+
+### Installation (asked first; the user chose "Separate Julia in .venv")
+
+- **Why a second Julia:**
+  - juliacall 0.9.37 needs Julia 1.10.3 or later.
+  - Every juliacall release from 0.9.19 on excludes Julia 1.10.1 and 1.10.2.
+  - The system Julia (1.10.2, shared with the FLOWUnsteady projects) was not changed.
+  - `juliapkg` installed its own Julia 1.10.14 into `.venv/julia_env/pyjuliapkg/install`.
+  - `python/sorogym/juliapkg.json` (`{"julia": "~1.10.3"}`) keeps that Julia within 1.10.x.
+- **Python packages installed in `.venv`:** juliacall 0.9.37, juliapkg 0.1.27, semver 3.2.1 and tomlkit 0.15.3.
+  - pip moved filelock from 4.1.0 to 3.32.7 for juliapkg. `pip check`: "No broken requirements found."
+  - imageio 2.38.0 and imageio-ffmpeg 0.8.2 were already installed (through moviepy).
+- **One-time Julia setup:**
+  - Command: `JULIA_DEPOT_PATH=/home/dysco/.julia:/tmp/dysco/.julia .venv/bin/python -c 'import juliapkg; juliapkg.resolve()'`.
+    The home depot is put first, so the packages persist; `/tmp` is cleared at reboot.
+  - It updated the General registry in `~/.julia/registries`.
+  - It installed PythonCall 0.9.37, CondaPkg 0.2.38, MicroMamba 0.1.15, UnsafePointers 1.0.0, OpenSSL_jll 3.0.20 and their
+    dependencies into `~/.julia/packages`.
+  - Log: `docs/test_logs/task06_juliacall_setup.txt` (exit status 0). `.venv/julia_env` is 607 MB.
+- **Checked afterwards:**
+  - `/home/dysco/FLOWUnsteady/Project.toml` and `Manifest.toml` have the same md5 sums as before
+    (060882dda9748e1db3519d2cd9ad6997, 59b8093d08d98dd3f8b6288b5a6f8708).
+  - `julia --version` is still 1.10.2.
+  - `julia/SoRoGymSolver/Manifest.toml` is unchanged by the runs below (md5 22e8d6dafd147af58ff4b744cde84dc2, before and after).
+- **Re-install:** `pip install --no-deps -e .` was run again, so that the new package-data entry for
+  `juliapkg.json` is registered.
+
+### Files added or changed
+
+| File | What and why |
+| --- | --- |
+| `CLAUDE.md` | Update-log entries (Part 0 and this task). |
+| `python/sorogym/bridge.py` | New. `load_solver()`: <ul><li>starts Julia once per process through juliacall;</li><li>activates `julia/SoRoGymSolver`, found from `REPOSITORY_ROOT` as `configs/` is;</li><li>runs `using SoRoGymSolver` and returns the module.</li></ul>A second call returns the same module. `JuliaBridgeError` names the reason when the project, juliacall or the package cannot be loaded; there is no stub fallback. Also: `to_numpy` (a no-copy view), `start_count`, `load_seconds`, `julia_version`, `active_project`. |
+| `julia/SoRoGymSolver/src/TestKinematics.jl` | New. Docstring starts "Test backend, not physics." One call of `run_test_cycle!` advances one cycle in `steps_per_cycle` sub-steps and returns `CycleSnapshots`. Per sub-step: <ul><li>heave h = r h₀ sin ψ, with a smootherstep ramp over `ramp_cycles`;</li><li>pitch prescribed, θ = r θ₀ sin(ψ − φ), or the oscillator I_p θ̈ + c θ̇ + k θ = S_p ḧ cos θ by generalized alpha (Chung–Hulbert, old-state weights, ported from the reference; Newton on θ);</li><li>`Geometry.place`, the steady lattice of Task 05 with the steady test wake and the fin velocity, and `Loads.steady_loads`;</li><li>one particle per strip at its trailing-edge midpoint, strength −ΔΓ of the strip's trailing-edge ring, moved with U∞ only, dropped beyond `test_wake_length_chords` behind the pivot.</li></ul>The snapshots also hold the Kelvin bookkeeping. The disturbance is a test-only copy of the disturbance part of VarFlExI's `freestream.jl` (boundary condition and loads only). |
+| `julia/SoRoGymSolver/src/SoRoGymSolver.jl` | Includes and exports `TestKinematics`, marked in the docstring as the test backend, which nothing else depends on. |
+| `julia/SoRoGymSolver/test/test_test_kinematics.jl`, `test/runtests.jl` | New Julia tests (below), added to the test run. They print with `println`, so the test target still has only `Test`. |
+| `python/sorogym/backends/julia_test.py` | New. `JuliaTestBackend` follows the `SolverBackend` protocol. <ul><li>`run_cycle` returns the cycle summary.</li><li>`snapshots()` returns the last cycle as NumPy views, sub-step first.</li><li>`state_arrays()` returns the last snapshot in the renderer's format, with the label.</li><li>`place()` is for the tests; `cycle_wall_seconds` records the wall time of each cycle.</li></ul>`cycle_result_from_snapshots` computes: <ul><li>thrust = −mean streamwise force;</li><li>input power = mean F_h ḣ, with F_h = m ḧ − S_p(θ̈ cos θ − θ̇² sin θ) − F_z;</li><li>pitch amplitude and lag from the first discrete Fourier harmonic;</li><li>mean pivot moment;</li><li>energy residual NaN;</li><li>unstable if a value is not finite or \|θ\| ≥ π/2.</li></ul>`write_vtk_during_evaluation` only logs a warning (VTK comes in Task 07). |
+| `python/sorogym/backends/__init__.py` | `make_backend("julia_test")`. |
+| `python/sorogym/algorithms/common.py` | `backend_label` and `warn_if_stub` also know `julia_test` ("test backend, not physics"). |
+| `python/sorogym/envs/fin_env.py` | `info["cycle_result"]` gives a not-a-number value as None (`_info_values`). See deviation 6. |
+| `python/sorogym/config.py` | Backend `julia_test`. New keys (nullable): `fluid_density`, `lattice_chordwise_panels`, `lattice_spanwise_panels`, `steps_per_cycle`, `ramp_cycles`, `generalized_alpha_spectral_radius`, `test_pitch_mode`, `test_pitch_amplitude`, `test_pitch_phase_lag`, `test_wake_length_chords`. Animation keys (Task 07): `animation_frames_per_second`, `animation_width_pixels`, `animation_height_pixels`, `animation_gif_scale`. Plus `JULIA_TEST_KEYS`. The loader stays strict. |
+| `configs/fin_base.yaml` | The new keys appended. The numerical and test-only values are null; the animation values are 20 frames per second, 1280 × 800 pixels, GIF scale 0.5 ("SoRoGym choice"). Its physical values stay null (see deviation 1). |
+| `configs/fin_test_animation.yaml` | New. Every key, every value marked `# test value for animations, not from data`: <ul><li>backend `julia_test`;</li><li>chord 0.1 m, span 0.3 m, pivot at the leading edge, mass 0.05 kg, S_p = m c/2, I_p = m c²/3;</li><li>joint damping 1e-3 N m s per radian, stiffness 0.002 to 0.03 N m per radian;</li><li>U∞ 0.2 m/s, ρ 1000 kg/m³, heave 0.005 to 0.02 m, frequency 0.5 to 2 Hz;</li><li>N_c 4, N_s 8, 40 sub-steps per cycle, 2 ramp cycles;</li><li>prescribed pitch θ₀ 0.3 rad, φ π/2;</li><li>test wake 8 chords, ρ∞ 0.9;</li><li>gust off.</li></ul>The damping and the heave maximum were chosen so the oscillator mode stays below about 1 radian at resonance (with 1e-4, a hand estimate gave about 10 radians). |
+| `python/sorogym/juliapkg.json` | New: the Julia version limit for juliacall. |
+| `pyproject.toml`, `requirements.txt` | Pinned juliacall 0.9.37, juliapkg 0.1.27, imageio 2.38.0 and imageio-ffmpeg 0.8.2. `juliapkg.json` is declared as package data. `requirements.txt` gives the setup command. |
+| `tests/test_julia_test_backend.py` | New Python tests (below). |
+| `tests/conftest.py` | Imports juliacall before anything imports torch. juliacall had warned that "torch was imported before juliacall. This may cause a segfault." The warning is gone in the final run. |
+| `scripts/measure_test_backend_wall_time.py` | New. Measures the wall time per cycle of the backend alone. |
+| `docs/tasks/TASK_06_bridge_test_backend.md`, `TASK_07_animation.md`, `TASK_08_evaluation_runner.md` | The task files, copied unchanged. |
+| `docs/test_logs/task06_bridge_test_backend.txt`, `task06_wall_time.txt`, `task06_juliacall_setup.txt` | Test log, wall time and setup log. |
+
+### Tests run
+
+Log: `docs/test_logs/task06_bridge_test_backend.txt`. Every threshold was set before the first run.
+
+**Julia.** Command: `julia --project=julia/SoRoGymSolver -e 'using Pkg; Pkg.test()'` (system Julia 1.10.2).
+Result: "SoRoGymSolver | 232 232", exit status 0. The new file adds these checks:
+
+| Check | Threshold | Result (copied from the log) |
+| --- | --- | --- |
+| Ramp and kinematics against central differences | relative 1e-6 | 5.894732e-8 |
+| Test 2: snapshot panel corners against `Geometry.place` | exact | 0.0 metre in both modes |
+| Test 3: Kelvin bookkeeping, 5 cycles with a gust and a 2-chord test wake (so particles are dropped) | 1e-12 relative to the released strength | prescribed 5.393777e-16, dropped strength −0.2940537; oscillator 4.910624e-16, dropped strength −0.2601658 |
+| Particles released at the trailing-edge midpoint, moved by U∞ Δt along x only | 1e-15 | passed |
+| Test 4: prescribed pitch after the 2-cycle ramp, largest sample, at least θ₀ cos(π/S) | — | 16 steps per cycle: 0.2989067, bound 0.2942356; 64 steps: 0.2997797, bound 0.2996386; 40 steps (φ = π/2): 0.3 |
+| Test 4: phase of the sampled peaks | within 2π/S | 0.08539816 (bound 0.3926991); −0.03832982 (bound 0.09817477); 0.0 (bound 0.1570796) |
+| Test 4: first discrete Fourier harmonic | 1e-9 | amplitude errors ±5.6e-17, phase errors at most 8.9e-16 |
+| Test 5: oscillator, c = 0, heave off, θ(0) = 0.1, ρ∞ = 0.9 | observed order ≥ 1.8 between the two finest pairs | see the table below |
+| Test 5: the same with ρ∞ = 1 | relative 1e-10 | 3.388132e-16 |
+
+Test 5 energy errors (k = 0.016 N m per radian, f = 1 Hz, relative energy error after 4 cycles):
+
+| Steps per cycle | ω Δt | Relative energy error | Observed order |
+| --- | --- | --- | --- |
+| 20 | 0.489893 | 0.0009875187 | — |
+| 40 | 0.2449465 | 0.0003124437 | 1.660212 |
+| 80 | 0.1224733 | 7.648417e-5 | 2.030363 |
+| 160 | 0.06123663 | 1.831755e-5 | 2.061935 |
+| 320 | 0.03061832 | 4.445144e-6 | 2.042925 |
+
+The energy error falls as the time step squared.
+
+**Python.** Command: `.venv/bin/python -m pytest -v -rP`. Result: "32 passed, 16 warnings", exit status 0.
+That is the 19 earlier tests and 13 new ones. The 16 warnings are the earlier ones: Gymnasium on the
+unbounded observation space, and the stub's VTK message.
+
+| Test | Result (copied from the log) |
+| --- | --- |
+| Test 1: the bridge loads, and a second call reuses it | Julia 1.10.14, active project `julia/SoRoGymSolver/Project.toml`; "first load 0.161 second, second call 0.000000 second, loads in this process 1". The first load is short because conftest had already started Julia. |
+| Clear error without the package (in a new process) | "JuliaBridgeError: the Julia project of the solver was not found: /nonexistent/SoRoGymSolver/Project.toml does not exist" |
+| Backend registered and labelled | passed |
+| Test 2: placement through the bridge | 0.0 metre in both modes |
+| Test 3: Kelvin, recomputed in Python from the ring strengths and the particle arrays | prescribed 1.802e-16, oscillator 1.219e-16 (relative); dropped strengths −2.940537e-01 and −2.601658e-01 |
+| Test 4: through `CycleResult` (`cycle_result_from_snapshots`) | cycles 3 and 4: pitch amplitude 0.300000000000, phase lag 1.570796326795 (φ = π/2) and 0.700000000000 (φ = 0.7) |
+| Test 6: `FinEnv` with `julia_test`, Gymnasium `check_env` (render off and `rgb_array`) and stable-baselines3 `check_env`, both pitch modes | 4 of 4 passed (after the change of deviation 6) |
+
+**First Python run:** 4 failed, 9 passed. All four failures were "Deterministic step info are not equivalent for the
+same seed and action". The cause was the NaN energy residual in `info` (NaN ≠ NaN), fixed by deviation 6.
+
+### Wall time per cycle (test 6 values)
+
+Command: `.venv/bin/python scripts/measure_test_backend_wall_time.py --config configs/fin_test_animation.yaml --cycles 30 --output docs/test_logs/task06_wall_time.txt`.
+
+Setup: the backend alone, 4 × 8 panels, 40 sub-steps per cycle, the middle action (0.0125 m, 1.25 Hz,
+0.016 N m per radian). Machine: x86_64, 12 logical processors.
+
+- Start of Julia: 1.155 second. Activation and `using SoRoGymSolver`: 0.182 second.
+- **Prescribed:**
+  - first cycle (with compilation): 2003.51 millisecond;
+  - cycles 2 to 30: mean 15.89, median 10.04, smallest 8.15, largest 82.92 millisecond per cycle.
+- **Oscillator:**
+  - first cycle: 7.30 millisecond, because it was already compiled by the prescribed run;
+  - cycles 2 to 30: mean 14.91, median 9.79, smallest 8.12, largest 81.05 millisecond per cycle.
+- 1408 particles in the last snapshot.
+
+### Deviations
+
+1. **`configs/fin_base.yaml` gained the new keys.** The task says to leave it as it is. But the loader is strict
+   (every key in every file), so the new keys had to be added there. Its physical values are still null. The new
+   numerical and test-only values are null too. Only the four animation values are set ("SoRoGym choice").
+2. **The heave phase restarts every cycle,** ψ = 2πf(t − t₀). For a constant frequency this equals the task's
+   h₀ sin(2πft). When the action changes the frequency, it keeps h continuous at the cycle boundary; ḣ and ḧ jump there.
+3. **Oscillator mode recomputes θ̈ at the start of every cycle** from the fin equation, because the stiffness and the heave
+   may change between cycles. The forcing S_p ḧ cos θ is evaluated at the α_f-stage time and angle.
+4. **No tendon work in the input power.** It is the mean of F_h ḣ only, as the task says; the tendon work ½ Δk θ² of
+   a stiffness change between cycles is not added. The phase lag is reported as 0 when the heave or the pitch is
+   zero, where it is undefined.
+5. **The three functions that CLAUDE.md section 4.2 lists for `bridge.py`** (`create_simulation`, `run_cycle`,
+   `state_arrays`) are the `create`, `run_cycle` and `state_arrays` methods of each backend, as Task 02 set up.
+   `bridge.py` only loads Julia and converts arrays.
+6. **`FinEnv` (Task 02 code) changed.** `info["cycle_result"]` now gives NaN as None.
+   - Why: the task wants both `energy_residual = NaN` and a passing `check_env`, and Gymnasium's determinism check
+     compares `info`, where NaN ≠ NaN. None also writes as valid JSON.
+   - `CycleResult.energy_residual` itself stays NaN.
+7. **Where the tests are:**
+   - Test 5 is a Julia test only.
+   - Tests 2 to 4 are in both Julia and Python.
+   - The Julia tests run on the system Julia 1.10.2; the Python tests run on juliacall's Julia 1.10.14.
+8. **conftest imports juliacall,** so Julia starts once in every pytest session, including runs that only use the stub.
+
+### Open issues and decisions for the user
+
+1. **`.gitignore` line 25 (`output`) ignores every folder named `output`.** So
+   `verification/steady_lift_slope/output/` (Task 05's results) is not in the commits; `git check-ignore -v`
+   shows it. To keep the verification outputs, use `git add -f`, or add an exception such as `!verification/**/output/`.
+   The user decides.
+2. **The registry update in `~/.julia` applies to the whole shared depot.** No existing Manifest changed (checked above). But
+   a later `Pkg.add` or `Pkg.update` in another project will now see newer package versions.
+3. **The compile caches are in `/tmp/dysco/.julia`, the first depot.** They go at reboot, and the first start after a
+   reboot recompiles; that time was not measured.
+4. **Scripts that use `julia_test` together with stable-baselines3** must import juliacall before torch, as
+   conftest does. This will be done in the Task 08 scripts.
+
+---
+
+## Session 2026-12-24 (1): Task 05 closed with condition (c′), the lifting-line comparison
+
+Task 06 asks for Task 05 to be closed first, by "the lifting-line comparison, condition (c′)". No file
+defined (c′), so Claude asked. The user chose "Claude defines (c′)". Condition (c) stays recorded as **failed**.
+
+**Definition (set before the run):** at each aspect ratio of check 2 (4, 8, 16, 32, 64, the same lattices
+and the values in `output/lift_slope.csv`), compare the lattice lift slope with Prandtl's lifting-line
+lift slope of the same flat rectangular wing.
+- The lifting line is solved by Glauert's method: odd sine terms, collocation at φ_k = kπ/(2N), 2-D lift slope 2π.
+- (c′) passes if the magnitude of the relative difference falls monotonically as the aspect ratio grows,
+  because lifting-line theory is the high-aspect-ratio limit of the lifting surface.
+
+| File | What and why |
+| --- | --- |
+| `verification/steady_lift_slope/run_lifting_line.jl` | New: the lifting-line solution (50, 100, 200 and 400 terms) and the comparison. |
+| `verification/steady_lift_slope/output/lifting_line_comparison.csv`, `lifting_line_summary.txt`, `lifting_line_log.txt` | Its output. |
+
+Command: `julia --project=julia/SoRoGymSolver verification/steady_lift_slope/run_lifting_line.jl`.
+Numbers copied from `output/lifting_line_log.txt`:
+
+| Aspect ratio | Lattice lift slope | Lifting line, 400 terms | Relative difference |
+| --- | --- | --- | --- |
+| 4 | 3.6900024538 | 4.0283867306 | −8.399995e-02 |
+| 8 | 4.6290241141 | 4.8377040113 | −4.313614e-02 |
+| 16 | 5.2929110950 | 5.4074236102 | −2.117691e-02 |
+| 32 | 5.7118344940 | 5.7718601558 | −1.039971e-02 |
+| 64 | 5.9607315942 | 5.9918846242 | −5.199204e-03 |
+
+- The magnitude falls monotonically with aspect ratio: **true. Verdict: PASS.** The difference roughly
+  halves each time the aspect ratio doubles.
+- The largest relative change of the lifting-line value from 200 to 400 terms is 8.035879316073063e-10,
+  so the reference is converged far below the differences.
+- The lattice values are below the lifting line at every aspect ratio.
+
+Task 05 is closed: (c′) passed, and (c) remains failed as reported in the session below.
+
+---
+
 ## Session 2026-12-23 (4): Task 05, vortex lattice and steady loads (`docs/tasks/TASK_05_lattice_steady.md`)
 
 **Verification check 2 (lift slope) FAILED its third pass condition. Work stopped there,

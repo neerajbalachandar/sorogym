@@ -1,0 +1,114 @@
+# Configuration of the julia_test backend (Task 06): test backend, not physics.
+# Every value here is a test value for animations and pipeline checks, not from data.
+# The physical values of SoRoGym stay null in configs/fin_base.yaml.
+# Flat YAML, parsed strictly by python/sorogym/config.py (unknown or missing keys are errors).
+
+# ---------------------------------------------------------------------------
+# Fin design: a uniform rectangular plate of 0.05 kg pivoting at its leading edge,
+# so S_p = m c / 2 and I_p = m c^2 / 3 (test values, not the Zhong 2021 fin).
+# ---------------------------------------------------------------------------
+chord: 0.1                           # metre; test value for animations, not from data
+span: 0.3                            # metre; test value for animations, not from data
+pivot_position: 0.0                  # metre behind the leading edge; test value for animations, not from data
+fin_mass: 0.05                       # kilogram; test value for animations, not from data
+first_moment_about_pivot: 0.0025     # kilogram metre, m c / 2; test value for animations, not from data
+moment_of_inertia_about_pivot: 1.6667e-4  # kilogram square metre, m c^2 / 3; test value for animations, not from data
+joint_damping: 1.0e-3                # newton metre second per radian (keeps the oscillator mode below about 1 radian at resonance); test value for animations, not from data
+spring_stiffness_minimum: 0.002      # newton metre per radian; test value for animations, not from data
+spring_stiffness_maximum: 0.03       # newton metre per radian; test value for animations, not from data
+lesp_critical_value: 0.2             # dimensionless, not used by the test backend; test value for animations, not from data
+
+# Design-space bounds: not used by the animation and evaluation scripts.
+chord_lower_bound: null                          # not used with this file
+chord_upper_bound: null                          # not used with this file
+span_lower_bound: null                           # not used with this file
+span_upper_bound: null                           # not used with this file
+pivot_position_lower_bound: null                 # not used with this file
+pivot_position_upper_bound: null                 # not used with this file
+fin_mass_lower_bound: null                       # not used with this file
+fin_mass_upper_bound: null                       # not used with this file
+first_moment_about_pivot_lower_bound: null       # not used with this file
+first_moment_about_pivot_upper_bound: null       # not used with this file
+moment_of_inertia_about_pivot_lower_bound: null  # not used with this file
+moment_of_inertia_about_pivot_upper_bound: null  # not used with this file
+joint_damping_lower_bound: null                  # not used with this file
+joint_damping_upper_bound: null                  # not used with this file
+spring_stiffness_minimum_lower_bound: null       # not used with this file
+spring_stiffness_minimum_upper_bound: null       # not used with this file
+spring_stiffness_maximum_lower_bound: null       # not used with this file
+spring_stiffness_maximum_upper_bound: null       # not used with this file
+lesp_critical_value_lower_bound: null            # not used with this file
+lesp_critical_value_upper_bound: null            # not used with this file
+
+# ---------------------------------------------------------------------------
+# Flow and action bounds
+# ---------------------------------------------------------------------------
+free_stream_speed: 0.2               # metre per second; test value for animations, not from data
+heave_amplitude_minimum: 0.005       # metre; test value for animations, not from data
+heave_amplitude_maximum: 0.02        # metre; test value for animations, not from data
+frequency_minimum: 0.5               # hertz; test value for animations, not from data
+frequency_maximum: 2.0               # hertz; test value for animations, not from data
+
+# Gust: off in this file (all zero); switched on with --set for the gust animation.
+freestream_gradient: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # per second; test value for animations, not from data
+freestream_oscillation_minimum: [0.0, 0.0, 0.0]  # metre per second; test value for animations, not from data
+freestream_oscillation_maximum: [0.0, 0.0, 0.0]  # metre per second; test value for animations, not from data
+freestream_wavenumber: [0.0, 0.0, 0.0]           # radian per metre; test value for animations, not from data
+freestream_frequency_minimum: 0.0                # hertz; test value for animations, not from data
+freestream_frequency_maximum: 0.0                # hertz; test value for animations, not from data
+freestream_reference: [0.0, 0.0, 0.0]            # metre; test value for animations, not from data
+
+# ---------------------------------------------------------------------------
+# Episode, task and backend
+# ---------------------------------------------------------------------------
+cycles_per_episode: 6                # test value for animations, not from data
+task: efficiency                     # test value for animations, not from data
+backend: julia_test                  # test backend, not physics
+
+# Rendering and output
+render_fps: 4                        # frames per second of RecordVideo (one frame per cycle); test value for animations, not from data
+render_trace_length: 20              # cycles in the renderer's traces; test value for animations, not from data
+write_vtk_during_evaluation: false   # test value for animations, not from data
+
+# Baseline algorithms (same as configs/fin_base.yaml)
+seed: 0                              # test value for animations, not from data
+sine_controller_type: pure           # test value for animations, not from data
+sine_controller_strength: 1.0        # test value for animations, not from data
+sine_controller_omega_multiplier: 0.1  # test value for animations, not from data
+sine_controller_number_of_waves: 4   # test value for animations, not from data
+sine_controller_omegas: [0.5]        # test value for animations, not from data
+cmaes_generations: 5                 # test value for animations, not from data
+cmaes_population: 8                  # test value for animations, not from data
+cmaes_initial_step: 0.5              # test value for animations, not from data
+cmaes_episodes_per_candidate: 1      # test value for animations, not from data
+ppo_total_timesteps: 2048            # test value for animations, not from data
+ppo_steps_per_update: 256            # test value for animations, not from data
+ppo_evaluation_episodes: 1           # test value for animations, not from data
+codesign_inner_loop: cmaes           # test value for animations, not from data
+codesign_generations: 5              # test value for animations, not from data
+codesign_population: 6               # test value for animations, not from data
+codesign_initial_step: 0.3           # test value for animations, not from data
+
+# ---------------------------------------------------------------------------
+# Flow and numerical settings of the solver
+# ---------------------------------------------------------------------------
+fluid_density: 1000.0                # kilogram per cubic metre; test value for animations, not from data
+lattice_chordwise_panels: 4          # N_c; test value for animations, not from data
+lattice_spanwise_panels: 8           # N_s; test value for animations, not from data
+steps_per_cycle: 40                  # sub-steps (snapshots) per cycle; test value for animations, not from data
+ramp_cycles: 2.0                     # cycles of smooth heave ramp from 0 to full amplitude; test value for animations, not from data
+generalized_alpha_spectral_radius: 0.9  # rho_inf of the oscillator mode; test value for animations, not from data
+
+# ---------------------------------------------------------------------------
+# julia_test backend only
+# ---------------------------------------------------------------------------
+test_pitch_mode: prescribed          # "prescribed" or "oscillator"; test value for animations, not from data
+test_pitch_amplitude: 0.3            # radian; test value for animations, not from data
+test_pitch_phase_lag: 1.5707963267948966  # radian (pitch 90 degrees behind heave); test value for animations, not from data
+test_wake_length_chords: 8.0         # test particles dropped 8 chords behind the pivot; test value for animations, not from data
+
+# Animations
+animation_frames_per_second: 20      # test value for animations, not from data
+animation_width_pixels: 1280         # test value for animations, not from data
+animation_height_pixels: 800         # test value for animations, not from data
+animation_gif_scale: 0.5             # test value for animations, not from data

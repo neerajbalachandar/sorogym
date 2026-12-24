@@ -1,0 +1,183 @@
+run_id: 6895ef5de54f46019557a0e88c049db9
+created_utc: '2026-12-23T21:51:16+00:00'
+kind: evaluation
+command:
+- /home/dysco/FLOWUnsteady/sorogym/.venv/bin/python
+- scripts/evaluate.py
+- --config
+- configs/fin_test_animation.yaml
+- --controller
+- constant
+- --action
+- '0'
+- '0'
+- '1'
+- --episodes
+- '1'
+- --output-directory
+- studies/test_backend_task08/stiffness_high
+- --set
+- test_pitch_mode=oscillator
+- cycles_per_episode=8
+run_dir: studies/test_backend_task08/stiffness_high
+git:
+  commit: 4c64bf83cc91d4f38253e243536a86bb79010758
+  dirty_worktree: true
+backend: julia_test
+label: test backend, not physics
+not_physics: true
+controller:
+  name: constant
+  normalized_action:
+  - 0.0
+  - 0.0
+  - 1.0
+design:
+  chord: 0.1
+  span: 0.3
+  pivot_position: 0.0
+  fin_mass: 0.05
+  first_moment_about_pivot: 0.0025
+  moment_of_inertia_about_pivot: 0.00016667
+  joint_damping: 0.001
+  spring_stiffness_minimum: 0.002
+  spring_stiffness_maximum: 0.03
+  lesp_critical_value: 0.2
+design_file: null
+configuration_file: configs/fin_test_animation.yaml
+configuration:
+  chord: 0.1
+  chord_lower_bound: null
+  chord_upper_bound: null
+  span: 0.3
+  span_lower_bound: null
+  span_upper_bound: null
+  pivot_position: 0.0
+  pivot_position_lower_bound: null
+  pivot_position_upper_bound: null
+  fin_mass: 0.05
+  fin_mass_lower_bound: null
+  fin_mass_upper_bound: null
+  first_moment_about_pivot: 0.0025
+  first_moment_about_pivot_lower_bound: null
+  first_moment_about_pivot_upper_bound: null
+  moment_of_inertia_about_pivot: 0.00016667
+  moment_of_inertia_about_pivot_lower_bound: null
+  moment_of_inertia_about_pivot_upper_bound: null
+  joint_damping: 0.001
+  joint_damping_lower_bound: null
+  joint_damping_upper_bound: null
+  spring_stiffness_minimum: 0.002
+  spring_stiffness_minimum_lower_bound: null
+  spring_stiffness_minimum_upper_bound: null
+  spring_stiffness_maximum: 0.03
+  spring_stiffness_maximum_lower_bound: null
+  spring_stiffness_maximum_upper_bound: null
+  lesp_critical_value: 0.2
+  lesp_critical_value_lower_bound: null
+  lesp_critical_value_upper_bound: null
+  free_stream_speed: 0.2
+  heave_amplitude_minimum: 0.005
+  heave_amplitude_maximum: 0.02
+  frequency_minimum: 0.5
+  frequency_maximum: 2.0
+  freestream_gradient:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  freestream_oscillation_minimum:
+  - 0.0
+  - 0.0
+  - 0.0
+  freestream_oscillation_maximum:
+  - 0.0
+  - 0.0
+  - 0.0
+  freestream_wavenumber:
+  - 0.0
+  - 0.0
+  - 0.0
+  freestream_frequency_minimum: 0.0
+  freestream_frequency_maximum: 0.0
+  freestream_reference:
+  - 0.0
+  - 0.0
+  - 0.0
+  cycles_per_episode: 8
+  task: efficiency
+  backend: julia_test
+  render_fps: 4.0
+  render_trace_length: 20
+  write_vtk_during_evaluation: false
+  seed: 0
+  sine_controller_type: pure
+  sine_controller_strength: 1.0
+  sine_controller_omega_multiplier: 0.1
+  sine_controller_number_of_waves: 4
+  sine_controller_omegas:
+  - 0.5
+  cmaes_generations: 5
+  cmaes_population: 8
+  cmaes_initial_step: 0.5
+  cmaes_episodes_per_candidate: 1
+  ppo_total_timesteps: 2048
+  ppo_steps_per_update: 256
+  ppo_evaluation_episodes: 1
+  codesign_inner_loop: cmaes
+  codesign_generations: 5
+  codesign_population: 6
+  codesign_initial_step: 0.3
+  fluid_density: 1000.0
+  lattice_chordwise_panels: 4
+  lattice_spanwise_panels: 8
+  steps_per_cycle: 40
+  ramp_cycles: 2.0
+  generalized_alpha_spectral_radius: 0.9
+  test_pitch_mode: oscillator
+  test_pitch_amplitude: 0.3
+  test_pitch_phase_lag: 1.5707963267948966
+  test_wake_length_chords: 8.0
+  animation_frames_per_second: 20.0
+  animation_width_pixels: 1280
+  animation_height_pixels: 800
+  animation_gif_scale: 0.5
+episodes: 1
+episode_seeds:
+- 1000
+snapshots_recorded: true
+units:
+  heave_amplitude: metre
+  frequency: hertz
+  spring_stiffness: newton metre per radian
+  mean_thrust: newton (upstream positive)
+  mean_input_power: watt
+  pitch_amplitude: radian
+  pitch_phase_lag: radian (pitch behind heave)
+  mean_pivot_moment: newton metre
+  energy_residual: dimensionless (not a number for the test backend)
+  time: second
+  heave: metre
+  pitch_angle: radian
+  force_across_stream: newton
+  streamwise_force: newton
+  moment_about_pivot: newton metre (positive nose up)
+status: completed
+files:
+- run_manifest.yaml
+- cycles.csv
+- substeps.csv
+- snapshots_episode_0000.npz
+episode_summaries:
+- episode: 0
+  seed: 1000
+  cycles: 8
+  terminated: false
+  total_reward: 5.703283771305828
+  snapshots: 320
+completed_utc: '2026-12-23T21:51:25+00:00'

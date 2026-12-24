@@ -1,0 +1,132 @@
+     Testing SoRoGymSolver
+      Status `/tmp/jl_bPijwg/Project.toml`
+  [440c4627] SoRoGymSolver v0.1.0 `~/FLOWUnsteady/sorogym/julia/SoRoGymSolver`
+  [37e2e46d] LinearAlgebra
+  [8dfed614] Test
+      Status `/tmp/jl_bPijwg/Manifest.toml`
+  [440c4627] SoRoGymSolver v0.1.0 `~/FLOWUnsteady/sorogym/julia/SoRoGymSolver`
+  [56f22d72] Artifacts
+  [2a0f44e3] Base64
+  [b77e0a4c] InteractiveUtils
+  [8f399da3] Libdl
+  [37e2e46d] LinearAlgebra
+  [56ddb016] Logging
+  [d6f4376e] Markdown
+  [9a3f8284] Random
+  [ea8e919c] SHA v0.7.0
+  [9e88b42a] Serialization
+  [8dfed614] Test
+  [e66e0078] CompilerSupportLibraries_jll v1.1.0+0
+  [4536629a] OpenBLAS_jll v0.3.23+4
+  [8e850b90] libblastrampoline_jll v5.8.0+1
+     Testing Running tests...
+ERROR: LoadError: Some tests did not pass: 257 passed, 2 failed, 0 errored, 0 broken.
+in expression starting at /home/dysco/FLOWUnsteady/sorogym/julia/SoRoGymSolver/test/runtests.jl:6
+rigid motion, pitch angle 0.1 rad: largest change of a pairwise distance = 2.7755575615628914e-17 m over 1326 pairs
+rigid motion, pitch angle 0.6 rad: largest change of a pairwise distance = 2.7755575615628914e-17 m over 1326 pairs
+rigid motion, pitch angle 1.2 rad: largest change of a pairwise distance = 2.7755575615628914e-17 m over 1326 pairs
+uniform spacing: control-point fraction of the panel from 0.7499999999999996 to 0.7500000000000006; ring front-segment fraction from 0.2499999999999994 to 0.25; last ring back segment behind the trailing edge, fraction of the last panel: 0.2499999999999994 to 0.2499999999999994
+cosine spacing: control-point fraction of the panel from 0.7499999999999997 to 0.7500000000000003; ring front-segment fraction from 0.2499999999999999 to 0.25000000000000033; last ring back segment behind the trailing edge, fraction of the last panel: 0.25 to 0.25
+uniform spacing: sum of panel areas minus chord times span = -1.0408340855860843e-17 m²
+cosine spacing: sum of panel areas minus chord times span = 0.0 m²
+time 0.21 s: pitch angle 0.7597164460169462 rad, pitch rate -7.497474084335544 rad/s, heave 0.027532638770519438 m
+time increment 0.001 s: largest error of the surface velocity = 1.6847968806965596e-5 m/s
+time increment 0.0005 s: largest error of the surface velocity = 4.212048326845963e-6 m/s
+observed order of the central difference = 1.9999807761110004 (expected 2)
+segment kernel: induced velocity behind a +y segment = -0.9098282519565513, exact −0.909828251956552, relative error 8.541789239522559e-16
+segment kernel at a distance of one cutoff radius (1.0e-8 m) from the segment: 7.957747154594765e6 m/s
+square ring: velocity at the centre = -2.250790790392759, exact −2.2507907903927653
+influence matrix: largest difference from the ring-by-ring sum, relative to the largest entry = 1.2278831620135504e-16
+solved lattice (moving fin): largest normal velocity relative to the fin at a control point = 6.106226635438361e-16 m/s
+zero angle of attack: lift coefficient = 0.0, largest ring strength = 0.0
+2 degrees: spanwise asymmetry of the ring strengths = 5.954551344391279e-16, of the strip loads = 4.466123712203929e-16
+lift coefficient at 1 degree = 0.08153837540738278, at 2 degrees = 0.16305220948662594, ratio = 1.999699021129413 (2 if linear)
+coarse lattice, aspect ratio 4: lift slope 3.7643160219112484 per radian, elliptic wing 4.1887902047863905
+coarse lattice, aspect ratio 8: lift slope 4.670273643514785 per radian, elliptic wing 5.026548245743669
+coarse lattice, aspect ratio 16: lift slope 5.314473262987547 per radian, elliptic wing 5.585053606381854
+cutoff radius 1.0e-8 m divided by 10: relative change of the lift = 2.383151138167663e-15 (threshold 1e-6)
+aspect ratio 32, 8 × 128 panels, 2 degrees, leading-edge pivot: centre of pressure at 0.2483547383376234 of the chord (threshold: within 0.02 of 0.25)
+aspect ratio 16, 4 × 32 panels: Kutta–Joukowski lift 1.4956041480912996 N, pressure-jump normal force 1.4956517072425568 N, relative difference 3.1798279657558595e-5; against the normal force times cos(angle) 1.4947405966336613 N: relative difference 0.0005777266367041225
+aspect ratio 16, 8 × 64 panels: Kutta–Joukowski lift 1.4842458494182609 N, pressure-jump normal force 1.4842950933247578 N, relative difference 3.317662823142596e-5; against the normal force times cos(angle) 1.4833909008582156 N: relative difference 0.0005763474479657921
+    ramp and kinematics: largest relative difference from central differences 5.894732e-8
+    placement, prescribed mode: largest difference from Geometry.place 0.0 metre
+    placement, oscillator mode: largest difference from Geometry.place 0.0 metre
+    Kelvin, prescribed mode: largest deviation 5.551115e-16 square metre per second, 5.393777e-16 relative to the released strength; dropped strength -0.2940537
+    Kelvin, oscillator mode: largest deviation 4.163336e-16 square metre per second, 4.910624e-16 relative to the released strength; dropped strength -0.2601658
+    prescribed, 40 steps per cycle, cycle 3: theta0 0.3, largest sample 0.3 (lower bound 0.2990752); phase error of the sampled peaks 0.0 radian (bound 0.1570796); Fourier amplitude error 5.5511150000000004e-17, Fourier phase error 0.0
+    prescribed, 40 steps per cycle, cycle 4: theta0 0.3, largest sample 0.3 (lower bound 0.2990752); phase error of the sampled peaks 0.0 radian (bound 0.1570796); Fourier amplitude error 5.5511150000000004e-17, Fourier phase error 0.0
+    prescribed, 16 steps per cycle, cycle 3: theta0 0.3, largest sample 0.2989067 (lower bound 0.2942356); phase error of the sampled peaks 0.08539816 radian (bound 0.3926991); Fourier amplitude error 5.5511150000000004e-17, Fourier phase error -8.881784e-16
+    prescribed, 16 steps per cycle, cycle 4: theta0 0.3, largest sample 0.2989067 (lower bound 0.2942356); phase error of the sampled peaks 0.08539816 radian (bound 0.3926991); Fourier amplitude error 5.5511150000000004e-17, Fourier phase error -8.881784e-16
+    prescribed, 64 steps per cycle, cycle 3: theta0 0.3, largest sample 0.2997797 (lower bound 0.2996386); phase error of the sampled peaks -0.03832982 radian (bound 0.09817477); Fourier amplitude error -5.5511150000000004e-17, Fourier phase error -4.440892e-16
+    prescribed, 64 steps per cycle, cycle 4: theta0 0.3, largest sample 0.2997797 (lower bound 0.2996386); phase error of the sampled peaks -0.03832982 radian (bound 0.09817477); Fourier amplitude error -5.5511150000000004e-17, Fourier phase error -4.440892e-16
+    oscillator, spectral radius 0.9, 20 steps per cycle (natural angular frequency times time step 0.489893): relative energy error after 4 cycles 0.0009875187
+    oscillator, spectral radius 0.9, 40 steps per cycle (natural angular frequency times time step 0.2449465): relative energy error after 4 cycles 0.0003124437, observed order 1.660212
+    oscillator, spectral radius 0.9, 80 steps per cycle (natural angular frequency times time step 0.1224733): relative energy error after 4 cycles 7.648417e-5, observed order 2.030363
+    oscillator, spectral radius 0.9, 160 steps per cycle (natural angular frequency times time step 0.06123663): relative energy error after 4 cycles 1.831755e-5, observed order 2.061935
+    oscillator, spectral radius 0.9, 320 steps per cycle (natural angular frequency times time step 0.03061832): relative energy error after 4 cycles 4.445144e-6, observed order 2.042925
+    oscillator, spectral radius 1, 40 steps per cycle: relative energy error after 4 cycles 3.388132e-16
+side-view outline: Test Failed at /home/dysco/FLOWUnsteady/sorogym/julia/SoRoGymSolver/test/test_output.jl:47
+  Expression: outline[1, :] == world[1, :]
+   Evaluated: [-0.02445077286810371, 0.0, 0.07335231860431113] == [-0.02445077286810371, 0.0, 0.07335231860431111]
+
+Stacktrace:
+ [1] macro expansion
+   @ ~/julia-1.10.2-linux-x86_64/julia-1.10.2/share/julia/stdlib/v1.10/Test/src/Test.jl:672 [inlined]
+ [2] macro expansion
+   @ ~/FLOWUnsteady/sorogym/julia/SoRoGymSolver/test/test_output.jl:47 [inlined]
+ [3] macro expansion
+   @ ~/julia-1.10.2-linux-x86_64/julia-1.10.2/share/julia/stdlib/v1.10/Test/src/Test.jl:1577 [inlined]
+ [4] macro expansion
+   @ ~/FLOWUnsteady/sorogym/julia/SoRoGymSolver/test/test_output.jl:44 [inlined]
+ [5] macro expansion
+   @ ~/julia-1.10.2-linux-x86_64/julia-1.10.2/share/julia/stdlib/v1.10/Test/src/Test.jl:1577 [inlined]
+ [6] top-level scope
+   @ ~/FLOWUnsteady/sorogym/julia/SoRoGymSolver/test/test_output.jl:39
+side-view outline: Test Failed at /home/dysco/FLOWUnsteady/sorogym/julia/SoRoGymSolver/test/test_output.jl:48
+  Expression: outline[2, :] == world[3, :]
+   Evaluated: [0.01721149749615249, 0.012, -0.0036344924884574685] == [0.01721149749615249, 0.012, -0.003634492488457465]
+
+Stacktrace:
+ [1] macro expansion
+   @ ~/julia-1.10.2-linux-x86_64/julia-1.10.2/share/julia/stdlib/v1.10/Test/src/Test.jl:672 [inlined]
+ [2] macro expansion
+   @ ~/FLOWUnsteady/sorogym/julia/SoRoGymSolver/test/test_output.jl:48 [inlined]
+ [3] macro expansion
+   @ ~/julia-1.10.2-linux-x86_64/julia-1.10.2/share/julia/stdlib/v1.10/Test/src/Test.jl:1577 [inlined]
+ [4] macro expansion
+   @ ~/FLOWUnsteady/sorogym/julia/SoRoGymSolver/test/test_output.jl:44 [inlined]
+ [5] macro expansion
+   @ ~/julia-1.10.2-linux-x86_64/julia-1.10.2/share/julia/stdlib/v1.10/Test/src/Test.jl:1577 [inlined]
+ [6] top-level scope
+   @ ~/FLOWUnsteady/sorogym/julia/SoRoGymSolver/test/test_output.jl:39
+Test Summary:                                | Pass  Fail  Total   Time
+SoRoGymSolver                                |  257     2    259  22.2s
+  Geometry                                   |   81           81   5.0s
+  Lattice                                    |   80           80   4.3s
+  Steady loads                               |   16           16   0.3s
+  TestKinematics (test backend, not physics) |   55           55   6.6s
+  Output (VTK files and side-view outline)   |   25     2     27   2.7s
+    side-view outline                        |    2     2      4   1.4s
+    fin file                                 |   10           10   0.3s
+    particle files                           |    7            7   0.1s
+    series and README                        |    6            6   0.0s
+ERROR: Package SoRoGymSolver errored during testing
+Stacktrace:
+ [1] pkgerror(msg::String)
+   @ Pkg.Types ~/julia-1.10.2-linux-x86_64/julia-1.10.2/share/julia/stdlib/v1.10/Pkg/src/Types.jl:70
+ [2] test(ctx::Pkg.Types.Context, pkgs::Vector{Pkg.Types.PackageSpec}; coverage::Bool, julia_args::Cmd, test_args::Cmd, test_fn::Nothing, force_latest_compatible_version::Bool, allow_earlier_backwards_compatible_versions::Bool, allow_reresolve::Bool)
+   @ Pkg.Operations ~/julia-1.10.2-linux-x86_64/julia-1.10.2/share/julia/stdlib/v1.10/Pkg/src/Operations.jl:2018
+ [3] test
+   @ ~/julia-1.10.2-linux-x86_64/julia-1.10.2/share/julia/stdlib/v1.10/Pkg/src/Operations.jl:1899 [inlined]
+ [4] test(ctx::Pkg.Types.Context, pkgs::Vector{Pkg.Types.PackageSpec}; coverage::Bool, test_fn::Nothing, julia_args::Cmd, test_args::Cmd, force_latest_compatible_version::Bool, allow_earlier_backwards_compatible_versions::Bool, allow_reresolve::Bool, kwargs::@Kwargs{io::IOStream})
+   @ Pkg.API ~/julia-1.10.2-linux-x86_64/julia-1.10.2/share/julia/stdlib/v1.10/Pkg/src/API.jl:444
+ [5] test(pkgs::Vector{Pkg.Types.PackageSpec}; io::IOStream, kwargs::@Kwargs{})
+   @ Pkg.API ~/julia-1.10.2-linux-x86_64/julia-1.10.2/share/julia/stdlib/v1.10/Pkg/src/API.jl:159
+ [6] test(pkgs::Vector{Pkg.Types.PackageSpec})
+   @ Pkg.API ~/julia-1.10.2-linux-x86_64/julia-1.10.2/share/julia/stdlib/v1.10/Pkg/src/API.jl:148
+ [7] test(; name::Nothing, uuid::Nothing, version::Nothing, url::Nothing, rev::Nothing, path::Nothing, mode::Pkg.Types.PackageMode, subdir::Nothing, kwargs::@Kwargs{})
+   @ Pkg.API ~/julia-1.10.2-linux-x86_64/julia-1.10.2/share/julia/stdlib/v1.10/Pkg/src/API.jl:174
+ [8] test()
+   @ Pkg.API ~/julia-1.10.2-linux-x86_64/julia-1.10.2/share/julia/stdlib/v1.10/Pkg/src/API.jl:165
+ [9] top-level scope
+   @ none:1

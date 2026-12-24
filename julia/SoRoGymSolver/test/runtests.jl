@@ -7,4 +7,6 @@ using Test
     include("test_geometry.jl")
     include("test_lattice.jl")
     include("test_loads_steady.jl")
+    include("test_test_kinematics.jl")
+    include("test_output.jl")
 end

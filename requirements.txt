@@ -17,3 +17,13 @@ matplotlib==3.10.9
 PyYAML==6.0.5
 moviepy==2.2.1  # needed by gymnasium.wrappers.RecordVideo
 pytest==9.2.0   # tests
+
+# Julia bridge (Task 06). juliacall starts its own Julia 1.10.14, installed by juliapkg into
+# .venv/julia_env, because juliacall 0.9.19 and later exclude the system Julia 1.10.2;
+# python/sorogym/juliapkg.json keeps it within 1.10.x. First-time setup (see bridge.py):
+#   JULIA_DEPOT_PATH=$HOME/.julia:/tmp/$USER/.julia .venv/bin/python -c 'import juliapkg; juliapkg.resolve()'
+juliacall==0.9.37
+juliapkg==0.1.27
+# Animations (Task 07): already installed with moviepy, pinned explicitly.
+imageio==2.38.0
+imageio-ffmpeg==0.8.2

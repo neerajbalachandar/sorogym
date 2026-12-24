@@ -63,6 +63,7 @@ class FinEnv(gym.Env):
         backend: SolverBackend,
         render_mode: str | None = None,
         evaluation: bool = False,
+        record_snapshots: bool = False,
     ):
         if render_mode is not None and render_mode not in self.metadata["render_modes"]:
             raise ValueError(f"render_mode must be one of {self.metadata['render_modes']} or None")
@@ -81,6 +82,16 @@ class FinEnv(gym.Env):
         self.backend = backend
         self.render_mode = render_mode
         self.evaluation = evaluation
+        # Snapshot recording (Task 07): when on, every step keeps the backend's snapshots of the
+        # cycle (one per sub-step) for the episode, in self.episode_snapshots. When off, nothing
+        # extra is computed or stored, and the backend's snapshots() is never called.
+        if record_snapshots and not callable(getattr(backend, "snapshots", None)):
+            raise ValueError(
+                f"snapshot recording was switched on, but the backend {type(backend).__name__} "
+                "has no snapshots() method (only the Julia test backend has one so far)"
+            )
+        self.record_snapshots = bool(record_snapshots)
+        self.episode_snapshots: list[dict] = []
         self.metadata = {**FinEnv.metadata, "render_fps": config["render_fps"]}
         self.cycles_per_episode = config["cycles_per_episode"]
 
@@ -149,6 +160,7 @@ class FinEnv(gym.Env):
         self._cycle = 0
         self._thrust_trace.clear()
         self._pitch_trace.clear()
+        self.episode_snapshots = []
         observation = self.task.reset()
         return observation, {"gust": dict(self._gust)}
 
@@ -158,6 +170,8 @@ class FinEnv(gym.Env):
             heave_amplitude, frequency, spring_stiffness, dict(self._gust)
         )
         self._cycle += 1
+        if self.record_snapshots:
+            self.episode_snapshots.append(self.backend.snapshots())
         observation = self.task.get_obs(result)
         reward = float(self.task.get_reward(result))
         terminated = bool(self.task.get_done(result))
@@ -170,7 +184,7 @@ class FinEnv(gym.Env):
             "heave_amplitude": heave_amplitude,
             "frequency": frequency,
             "spring_stiffness": spring_stiffness,
-            "cycle_result": result.as_dict(),
+            "cycle_result": _info_values(result.as_dict()),
         }
         return observation, reward, terminated, truncated, info
 
@@ -191,8 +205,17 @@ class FinEnv(gym.Env):
             self._renderer = None
 
 
+def _info_values(values: dict) -> dict:
+    """Cycle-result values for ``info``: a value that is not a number (the energy residual of
+    the Julia test backend, which has no energy balance) is given as None. NaN is not equal to
+    itself, so with NaN two identical steps would give unequal info dictionaries and fail
+    Gymnasium's determinism check; None also writes as valid JSON (null). Added in Task 06."""
+    return {k: (None if isinstance(v, float) and math.isnan(v) else v) for k, v in values.items()}
+
+
 # ---------------------------------------------------------------------- factories
-def _make(task_class, design=None, config=None, backend=None, render_mode=None, evaluation=False):
+def _make(task_class, design=None, config=None, backend=None, render_mode=None, evaluation=False,
+          record_snapshots=False):
     """Entry point used by the Gymnasium registry. Missing arguments come from
     configs/fin_base.yaml: the design from its design keys, the backend from 'backend'."""
     config = load_config() if config is None else validate(config)
@@ -202,7 +225,8 @@ def _make(task_class, design=None, config=None, backend=None, render_mode=None, 
         from sorogym.backends import make_backend
 
         backend = make_backend(config["backend"])
-    return FinEnv(design, task_class(config), config, backend, render_mode=render_mode, evaluation=evaluation)
+    return FinEnv(design, task_class(config), config, backend, render_mode=render_mode, evaluation=evaluation,
+                  record_snapshots=record_snapshots)
 
 
 def make_fin_efficiency_env(**kwargs) -> FinEnv:

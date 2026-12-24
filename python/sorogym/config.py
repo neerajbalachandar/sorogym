@@ -61,7 +61,7 @@ SCHEMA.update(
         "freestream_reference": (_vector(3), False, None),
         "cycles_per_episode": (_INTEGER, False, None),
         "task": (_STRING, False, ("efficiency", "thrust")),
-        "backend": (_STRING, False, ("julia_fin", "stub")),
+        "backend": (_STRING, False, ("julia_fin", "julia_test", "stub")),
         "render_fps": (_NUMBER, False, None),
         "render_trace_length": (_INTEGER, False, None),
         "write_vtk_during_evaluation": (_BOOLEAN, False, None),
@@ -82,7 +82,39 @@ SCHEMA.update(
         "codesign_generations": (_INTEGER, False, None),
         "codesign_population": (_INTEGER, False, None),
         "codesign_initial_step": (_NUMBER, False, None),
+        # Flow and numerical settings of the Julia solver (Task 06).
+        "fluid_density": (_NUMBER, True, None),
+        "lattice_chordwise_panels": (_INTEGER, True, None),
+        "lattice_spanwise_panels": (_INTEGER, True, None),
+        "steps_per_cycle": (_INTEGER, True, None),
+        "ramp_cycles": (_NUMBER, True, None),
+        "generalized_alpha_spectral_radius": (_NUMBER, True, None),
+        # Used only by the julia_test backend (Task 06; test backend, not physics).
+        "test_pitch_mode": (_STRING, True, ("prescribed", "oscillator")),
+        "test_pitch_amplitude": (_NUMBER, True, None),
+        "test_pitch_phase_lag": (_NUMBER, True, None),
+        "test_wake_length_chords": (_NUMBER, True, None),
+        # Animations (Task 07).
+        "animation_frames_per_second": (_NUMBER, False, None),
+        "animation_width_pixels": (_INTEGER, False, None),
+        "animation_height_pixels": (_INTEGER, False, None),
+        "animation_gif_scale": (_NUMBER, False, None),
     }
+)
+
+# Keys the julia_test backend needs set (besides the fin design and the action bounds).
+JULIA_TEST_KEYS = (
+    "free_stream_speed",
+    "fluid_density",
+    "lattice_chordwise_panels",
+    "lattice_spanwise_panels",
+    "steps_per_cycle",
+    "ramp_cycles",
+    "generalized_alpha_spectral_radius",
+    "test_pitch_mode",
+    "test_pitch_amplitude",
+    "test_pitch_phase_lag",
+    "test_wake_length_chords",
 )
 
 

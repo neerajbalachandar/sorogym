@@ -1,0 +1,18 @@
+Wall time of the Julia test backend (test backend, not physics)
+
+command: python scripts/measure_test_backend_wall_time.py --config configs/fin_test_animation.yaml --cycles 30 --output docs/test_logs/task06_wall_time.txt
+machine: x86_64, 12 logical processors
+Julia 1.10.14 through juliacall; Python 3.10.12
+start of Julia (import juliacall): 1.155 second
+activation of julia/SoRoGymSolver and 'using SoRoGymSolver': 0.182 second
+
+pitch mode prescribed: 4 chordwise by 8 spanwise panels, 40 sub-steps per cycle, heave amplitude 0.0125 metre, frequency 1.25 hertz, stiffness 0.016 newton metre per radian
+  first cycle (includes compilation): 2003.51 millisecond
+  cycles 2 to 30: mean 15.89, median 10.04, smallest 8.15, largest 82.92 millisecond per cycle
+  particles in the last snapshot: 1408
+
+pitch mode oscillator: 4 chordwise by 8 spanwise panels, 40 sub-steps per cycle, heave amplitude 0.0125 metre, frequency 1.25 hertz, stiffness 0.016 newton metre per radian
+  first cycle (includes compilation): 7.30 millisecond
+  cycles 2 to 30: mean 14.91, median 9.79, smallest 8.12, largest 81.05 millisecond per cycle
+  particles in the last snapshot: 1408
+
